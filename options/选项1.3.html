@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>快速回复选项</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body { width: 100%; background: transparent; }
+
+      /* 默认值仅在读不到酒馆主题时使用；运行时会写入 --st-* 覆盖 */
+      :root {
+        --st-fg: #e8e2d6;
+        --st-accent: #d9a35b;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root:not([data-scheme]) {
+          --st-fg: #2b2620;
+          --st-accent: #a4632a;
+        }
+      }
+
+      :root {
+        --opt-text: color-mix(in srgb, var(--st-fg) 92%, transparent);
+        --opt-text-soft: color-mix(in srgb, var(--st-fg) 58%, transparent);
+        --opt-text-faint: color-mix(in srgb, var(--st-fg) 38%, transparent);
+        --opt-line: color-mix(in srgb, var(--st-fg) 14%, transparent);
+        --opt-line-strong: color-mix(in srgb, var(--st-fg) 26%, transparent);
+        --opt-panel: color-mix(in srgb, var(--st-fg) 3.5%, transparent);
+        --opt-accent: color-mix(in srgb, var(--st-accent) 82%, var(--st-fg));
+        --opt-accent-line: color-mix(in srgb, var(--st-accent) 55%, transparent);
+        --opt-accent-wash: color-mix(in srgb, var(--st-accent) 10%, transparent);
+        --opt-accent-wash-strong: color-mix(in srgb, var(--st-accent) 20%, transparent);
+        --opt-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+        --opt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --opt-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      /* 外层底板：极淡底色 + 顶部一抹强调色光晕 */
+      .options-shell {
+        position: relative;
+        /* 左右各留 1px：楼层 iframe 宽度常带小数且宿主设为 overflow: hidden，贴边描边会被裁掉 */
+        margin: 8px 1px 4px;
+        padding: 4px 14px 6px;
+        border: 1px solid var(--opt-line);
+        border-radius: 10px;
+        background:
+          radial-gradient(120% 60px at 50% 0, var(--opt-accent-wash), transparent 70%),
+          var(--opt-panel);
+        color: var(--opt-text);
+        font-family: inherit;
+      }
+
+      /* 四角圆角折角装饰 */
+      .corner {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border: 0 solid var(--opt-accent-line);
+        pointer-events: none;
+      }
+
+      .corner.tl { top: 4px; left: 4px; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 7px; }
+      .corner.tr { top: 4px; right: 4px; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 7px; }
+      .corner.bl { bottom: 4px; left: 4px; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 7px; }
+      .corner.br { bottom: 4px; right: 4px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 7px; }
+
+      /* 标题行：左右两栏等宽，标题始终在底板正中；整体可点击折叠 */
+      .options-header {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .header-rule {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--opt-line-strong) 40%, var(--opt-line-strong));
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .header-rule.right {
+        background: linear-gradient(90deg, var(--opt-line-strong), var(--opt-line-strong) 60%, transparent);
+      }
+
+      .header-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-family: var(--opt-serif);
+        font-size: 13px;
+        letter-spacing: 0.32em;
+        color: var(--opt-text-soft);
+        white-space: nowrap;
+        transition: color 0.25s ease;
+      }
+
+      .header-mark::before,
+      .header-mark::after {
+        content: '';
+        width: 5px;
+        height: 5px;
+        transform: rotate(45deg);
+        background: var(--opt-accent);
+        box-shadow: 0 0 6px var(--opt-accent-wash-strong);
+        animation: mark-breathe 3.2s ease-in-out infinite;
+      }
+
+      .header-mark::after { animation-delay: -1.6s; }
+
+      .header-title { padding-left: 0.32em; }
+
+      .header-count {
+        display: none;
+        margin-left: -0.2em;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        color: var(--opt-text-faint);
+      }
+
+      .options-shell.collapsed .header-count { display: inline; }
+
+      .options-header:hover .header-mark { color: var(--opt-text); }
+
+      .header-controls {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .ctrl-btn {
+        appearance: none;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 28px;
+        min-width: 28px;
+        padding: 0 11px 0 9px;
+        overflow: hidden;
+        border: 1px solid var(--opt-line);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--opt-text-soft);
+        font: inherit;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease,
+          background-color 0.2s ease,
+          transform 0.32s var(--opt-spring),
+          width 0.28s var(--opt-ease);
+      }
+
+      .ctrl-btn:hover {
+        color: var(--opt-text);
+        border-color: var(--opt-line-strong);
+        background-color: var(--opt-accent-wash);
+      }
+
+      .ctrl-btn:active {
+        transform: scale(0.92);
+        transition-duration: 0.08s;
+      }
+
+      /* 切换模式时的强调色闪光 */
+      .ctrl-btn.is-flash { animation: btn-flash 0.5s ease-out; }
+
+      .ctrl-btn:focus-visible,
+      .option-item:focus-visible {
+        outline: 1px solid var(--opt-accent);
+        outline-offset: 2px;
+      }
+
+      .mode-face {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .mode-icon {
+        display: block;
+        width: 13px;
+        height: 13px;
+        color: var(--opt-accent);
+      }
+
+      .icon-btn { padding: 0; }
+
+      .collapse-icon {
+        display: block;
+        width: 7px;
+        height: 7px;
+        margin-top: 3px;
+        border-left: 1.5px solid currentColor;
+        border-top: 1.5px solid currentColor;
+        transform: rotate(45deg);
+        transition: transform 0.36s var(--opt-spring), margin 0.36s var(--opt-ease);
+      }
+
+      .options-shell.collapsed .collapse-icon {
+        margin-top: -3px;
+        transform: rotate(225deg);
+      }
+
+      /* 折叠：用 grid 0fr/1fr 过渡高度，无需测量 */
+      .options-body {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.36s var(--opt-ease), opacity 0.26s ease;
+      }
+
+      .options-shell.collapsed .options-body {
+        grid-template-rows: 0fr;
+        opacity: 0;
+      }
+
+      .options-body-inner { min-height: 0; overflow: hidden; }
+
+      .options-list {
+        list-style: none;
+        padding: 2px 0 4px;
+      }
+
+      .option-item {
+        position: relative;
+        display: grid;
+        grid-template-columns: 40px 1fr;
+        align-items: baseline;
+        padding: 10px 12px 10px 2px;
+        border-bottom: 1px dashed var(--opt-line);
+        cursor: pointer;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+        background:
+          linear-gradient(90deg, var(--opt-accent-wash-strong), var(--opt-accent-wash) 55%, transparent) no-repeat
+          left / 0% 100%;
+        transition: background-size 0.4s var(--opt-ease);
+        animation: option-in 0.46s var(--opt-ease) both;
+        animation-delay: calc(var(--i, 0) * 45ms);
+      }
+
+      .option-item:last-child { border-bottom-color: transparent; }
+
+      /* 左侧强调竖线：悬停时从中间展开 */
+      .option-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 20%;
+        bottom: 20%;
+        width: 2px;
+        border-radius: 2px;
+        background: var(--opt-accent);
+        transform: scaleY(0);
+        transition: transform 0.3s var(--opt-ease);
+      }
+
+      /* 编号格：罗马数字与 ▸ 光标叠放，激活时光标滑入替换数字 */
+      .option-num {
+        position: relative;
+        display: block;
+        height: 1em;
+        font-family: var(--opt-serif);
+        font-size: 12px;
+        line-height: 1;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        text-align: center;
+        color: var(--opt-text-faint);
+      }
+
+      .num-text {
+        display: inline-block;
+        transition: transform 0.3s var(--opt-ease), opacity 0.22s ease;
+      }
+
+      .num-cursor {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 8px;
+        height: 10px;
+        margin: -5px 0 0 -4px;
+        background: var(--opt-accent);
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: transform 0.34s var(--opt-spring), opacity 0.2s ease;
+      }
+
+      .option-text {
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--opt-text);
+        transition: transform 0.3s var(--opt-ease), color 0.25s ease;
+      }
+
+      .option-item.is-active { background-size: 100% 100%; }
+      .option-item.is-active::before { transform: scaleY(1); }
+      .option-item.is-active .num-text { opacity: 0; transform: translateX(8px); }
+      .option-item.is-active .num-cursor { opacity: 1; transform: none; }
+      .option-item.is-active .option-text { transform: translateX(4px); }
+
+      @media (hover: hover) {
+        .option-item:hover { background-size: 100% 100%; }
+        .option-item:hover::before { transform: scaleY(1); }
+        .option-item:hover .num-text { opacity: 0; transform: translateX(8px); }
+        .option-item:hover .num-cursor { opacity: 1; transform: none; }
+        .option-item:hover .option-text { transform: translateX(4px); }
+      }
+
+      .option-item:focus-visible { background-size: 100% 100%; }
+      .option-item:focus-visible::before { transform: scaleY(1); }
+      .option-item:focus-visible .num-text { opacity: 0; }
+      .option-item:focus-visible .num-cursor { opacity: 1; transform: none; }
+
+      .option-item:active .option-text { transform: translateX(7px); }
+
+      /* 选中反馈：强调色铺满、光标前冲，随后整体折叠 */
+      .option-item.sending { background-size: 100% 100%; }
+      .option-item.sending::before { transform: scaleY(1); }
+      .option-item.sending .num-text { opacity: 0; }
+      .option-item.sending .num-cursor { opacity: 1; animation: cursor-dash 0.42s var(--opt-ease); }
+      .option-item.sending .option-text { color: var(--opt-accent); transform: translateX(4px); }
+
+      .options-empty {
+        padding: 14px 4px;
+        font-size: 13px;
+        text-align: center;
+        color: var(--opt-text-faint);
+      }
+
+      @keyframes option-in {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      @keyframes mark-breathe {
+        0%, 100% { opacity: 0.55; }
+        50% { opacity: 1; }
+      }
+
+      @keyframes btn-flash {
+        0% { border-color: var(--opt-accent); box-shadow: 0 0 0 0 var(--opt-accent-wash-strong); }
+        100% { box-shadow: 0 0 0 6px transparent; }
+      }
+
+      @keyframes cursor-dash {
+        0% { transform: none; }
+        45% { transform: translateX(6px); }
+        100% { transform: none; }
+      }
+
+      @media (max-width: 560px) {
+        .options-shell { padding: 2px 10px 4px; }
+        .options-header { display: flex; gap: 8px; padding-left: 6px; }
+        .header-right { flex: 1; gap: 8px; }
+        .header-rule.left { display: none; }
+        .header-mark { letter-spacing: 0.2em; }
+        .option-item {
+          grid-template-columns: 34px 1fr;
+          padding: 11px 6px 11px 0;
+          min-height: 44px;
+        }
+        .option-text { font-size: 14.5px; line-height: 1.65; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="options-shell" id="options-shell">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <div class="options-header" id="options-header">
+        <span class="header-rule left"></span>
+        <span class="header-mark"><span class="header-title">选择</span><span class="header-count" id="options-count"></span></span>
+        <div class="header-right">
+          <span class="header-rule right"></span>
+          <div class="header-controls" id="header-controls">
+          <button class="ctrl-btn" id="mode-btn" type="button">
+            <span class="mode-face" id="mode-face"></span>
+          </button>
+          <button class="ctrl-btn icon-btn" id="collapse-btn" type="button" aria-label="折叠" aria-expanded="true">
+            <i class="collapse-icon"></i>
+          </button>
+          </div>
+        </div>
+      </div>
+      <div class="options-body" id="options-body">
+        <div class="options-body-inner">
+          <ol class="options-list" id="options-grid"></ol>
+          <div class="options-empty" id="options-empty" hidden>当前楼层没有可用选项。</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="options-source" hidden>$1</div>
+
+    <script>
+      var mode = 'send';
+      var collapsed = false;
+      var modeAnimating = false;
+
+      var MODES = ['send', 'setinput', 'append'];
+      var ICON_ATTRS = 'viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+      var MODE_META = {
+        send: {
+          label: '直接发送',
+          icon: '<svg class="mode-icon" ' + ICON_ATTRS + '><path d="M2.5 7.6 13.5 2.5 9.4 13.5 7.6 8.6Z"/><path d="M7.6 8.6 13.5 2.5"/></svg>',
+        },
+        setinput: {
+          label: '仅输入',
+          icon: '<svg class="mode-icon" ' + ICON_ATTRS + '><path d="M3 13l.8-3L10.6 3.2l2.2 2.2L6 12.2Z"/><path d="M9.2 4.6l2.2 2.2"/></svg>',
+        },
+        append: {
+          label: '追加输入',
+          icon: '<svg class="mode-icon" ' + ICON_ATTRS + '><path d="M2.5 4.5h8M2.5 8h5.5M2.5 11.5h4"/><path d="M12 8.5v5M9.5 11h5"/></svg>',
+        },
+      };
+      var NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+      function readStorage(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+
+      function writeStorage(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) { /* 隐私模式等场景下忽略 */ }
+      }
+
+      function prefersReducedMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      // 解析 CSS 颜色为 RGB，用于判断酒馆主题明暗
+      function parseRgb(color) {
+        var probe = document.createElement('span');
+        probe.style.color = color;
+        if (!probe.style.color) return null;
+        document.body.appendChild(probe);
+        var computed = getComputedStyle(probe).color;
+        probe.remove();
+        var m = computed.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+      }
+
+      // 从酒馆页面读取当前主题的正文色与强调色；读不到时保留系统明暗的默认值
+      function applyHostTheme() {
+        try {
+          var hostDoc = window.parent && window.parent.document;
+          if (!hostDoc) return;
+          var style = getComputedStyle(hostDoc.body);
+          var fg = style.getPropertyValue('--SmartThemeBodyColor').trim();
+          var accent = style.getPropertyValue('--SmartThemeQuoteColor').trim();
+          if (!fg) return;
+          var root = document.documentElement;
+          root.style.setProperty('--st-fg', fg);
+          if (accent) root.style.setProperty('--st-accent', accent);
+          var rgb = parseRgb(fg);
+          if (rgb) {
+            // 正文色越亮说明背景越暗
+            var luminance = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+            root.setAttribute('data-scheme', luminance > 0.5 ? 'dark' : 'light');
+          }
+        } catch (e) {
+          /* 跨域或宿主不可访问时使用默认配色 */
+        }
+      }
+
+      function parseOptions(s) {
+        return String(s || '').split('|').map(function(o) { return o.trim(); }).filter(Boolean);
+      }
+
+      function readOptionsSource() {
+        var source = document.getElementById('options-source');
+        var inline = source ? (source.textContent || '').trim() : '';
+        if (!inline || inline === '$1') {
+          try {
+            var msgs = getChatMessages(getCurrentMessageId());
+            var raw = msgs && msgs[0] ? msgs[0].message : '';
+            var match = raw.match(/<options>([\s\S]*?)<\/options>/i);
+            inline = match ? match[1] : '';
+          } catch (e) {
+            inline = '';
+          }
+        }
+        return inline;
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      }
+
+      function renderModeFace() {
+        var meta = MODE_META[mode];
+        document.getElementById('mode-face').innerHTML = meta.icon + '<span>' + meta.label + '</span>';
+        document.getElementById('mode-btn').setAttribute('aria-label', '点选方式：' + meta.label);
+      }
+
+      // 切换模式：旧图标文字上滑淡出 → 按钮宽度过渡 → 新内容自下滑入
+      function animateModeChange() {
+        var btn = document.getElementById('mode-btn');
+        var face = document.getElementById('mode-face');
+        if (prefersReducedMotion() || typeof face.animate !== 'function') {
+          renderModeFace();
+          return;
+        }
+        modeAnimating = true;
+        var fromWidth = btn.offsetWidth;
+        var out = face.animate(
+          [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-90%)', opacity: 0 }],
+          { duration: 130, easing: 'ease-in', fill: 'forwards' }
+        );
+        out.onfinish = function() {
+          renderModeFace();
+          btn.style.width = '';
+          var toWidth = btn.offsetWidth;
+          btn.style.width = fromWidth + 'px';
+          void btn.offsetWidth;
+          btn.style.width = toWidth + 'px';
+          out.cancel();
+          var enter = face.animate(
+            [{ transform: 'translateY(90%)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+            { duration: 260, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
+          );
+          enter.onfinish = function() {
+            btn.style.width = '';
+            modeAnimating = false;
+          };
+        };
+        btn.classList.remove('is-flash');
+        void btn.offsetWidth;
+        btn.classList.add('is-flash');
+      }
+
+      function toggleMode() {
+        if (modeAnimating) return;
+        mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+        writeStorage('optionMode', mode);
+        animateModeChange();
+      }
+
+      function setCollapsed(v) {
+        collapsed = !!v;
+        var btn = document.getElementById('collapse-btn');
+        document.getElementById('options-shell').classList.toggle('collapsed', collapsed);
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        btn.setAttribute('aria-label', collapsed ? '展开' : '折叠');
+      }
+
+      function toggleCollapsed() { setCollapsed(!collapsed); }
+
+      function triggerOption(text) {
+        if (!text || !text.trim() || ['…','...'].indexOf(text.trim()) !== -1) return;
+        if (typeof triggerSlash !== 'function') {
+          console.log('[options] mode:', mode, 'text:', text);
+          return;
+        }
+        if (mode === 'send') {
+          triggerSlash('/send ' + text + '|/trigger');
+        } else if (mode === 'setinput') {
+          triggerSlash('/setinput ' + text);
+        } else {
+          var $ = window.parent && window.parent.$ ? window.parent.$ : null;
+          var cur = $ ? ($('#send_textarea').val() || '') : '';
+          triggerSlash('/setinput ' + (cur ? cur + '\n' + text : text));
+        }
+      }
+
+      function renderOptions(src) {
+        var grid = document.getElementById('options-grid');
+        var empty = document.getElementById('options-empty');
+        var count = document.getElementById('options-count');
+        var opts = parseOptions(src);
+
+        grid.innerHTML = '';
+        count.textContent = opts.length ? '· ' + opts.length : '';
+
+        if (!opts.length) { empty.hidden = false; return; }
+        empty.hidden = true;
+
+        var html = '';
+        for (var i = 0; i < opts.length; i++) {
+          html += '<li class="option-item" style="--i:' + i + '" data-text="' + esc(opts[i]) + '" tabindex="0" role="button">' +
+            '<span class="option-num" aria-hidden="true"><span class="num-text">' + (NUMERALS[i] || i + 1) + '</span><span class="num-cursor"></span></span>' +
+            '<span class="option-text">' + esc(opts[i]) + '</span>' +
+            '</li>';
+        }
+        grid.innerHTML = html;
+      }
+
+      var optionsGrid = document.getElementById('options-grid');
+
+      optionsGrid.addEventListener('click', function(e) {
+        var item = e.target.closest('.option-item');
+        if (!item) return;
+        var text = item.getAttribute('data-text') || '';
+        triggerOption(text);
+        if (mode !== 'append') {
+          item.classList.add('sending');
+          setTimeout(function() { item.classList.remove('sending'); }, 600);
+          setTimeout(function() { setCollapsed(true); }, 360);
+        }
+      });
+
+      // 触屏没有悬停：按下时给出与悬停一致的激活态
+      optionsGrid.addEventListener('pointerdown', function(e) {
+        if (e.pointerType === 'mouse') return;
+        var item = e.target.closest('.option-item');
+        if (item) item.classList.add('is-active');
+      });
+
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(type) {
+        optionsGrid.addEventListener(type, function() {
+          var active = optionsGrid.querySelectorAll('.option-item.is-active');
+          for (var i = 0; i < active.length; i++) active[i].classList.remove('is-active');
+        });
+      });
+
+      optionsGrid.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var item = e.target.closest('.option-item');
+        if (!item) return;
+        e.preventDefault();
+        item.click();
+      });
+
+      document.getElementById('mode-btn').addEventListener('click', function(e) {
+        e.stopPropagation();
+        toggleMode();
+      });
+
+      document.getElementById('collapse-btn').addEventListener('click', function(e) {
+        e.stopPropagation();
+        toggleCollapsed();
+      });
+
+      document.getElementById('options-header').addEventListener('click', function(e) {
+        if (e.target.closest('#header-controls')) return;
+        toggleCollapsed();
+      });
+
+      setTimeout(function() {
+        applyHostTheme();
+
+        var saved = readStorage('optionMode');
+        if (MODE_META[saved]) mode = saved;
+        renderModeFace();
+
+        renderOptions(readOptionsSource());
+        setCollapsed(false);
+      }, 0);
+    </script>
+  </body>
+</html>
