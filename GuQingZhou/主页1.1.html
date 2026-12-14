@@ -249,10 +249,15 @@
   .spread-body {
     padding: clamp(16px, 2.8vw, 28px);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     background:
       radial-gradient(rgba(9, 9, 9, 0.05) 1px, transparent 1px) 0 0 / 8px 8px,
       var(--paper);
+  }
+
+  .spread-body > * {
+    min-width: 0;
   }
 
   /* 第一大分镜：跨页主视觉 */
@@ -266,6 +271,7 @@
   /* 左分镜：纯黑白漫画题字 + 对白气泡 + 核心档案 */
   .hero-panel {
     position: relative;
+    min-width: 0;
     padding: clamp(22px, 3.2vw, 34px);
     background: var(--paper);
     border: var(--line-heavy) solid var(--ink);
@@ -362,7 +368,7 @@
     z-index: 1;
     margin: 0;
     font-family: var(--serif);
-    font-size: clamp(32px, 4.7vw, 52px);
+    font-size: clamp(24px, 4.7vw, 52px);
     font-weight: 900;
     line-height: 1.15;
     letter-spacing: -0.02em;
@@ -377,6 +383,7 @@
   .hero-title .red-strike {
     position: relative;
     display: inline-block;
+    max-width: 100%;
     margin-top: 8px;
     padding: 2px 14px 4px 10px;
     background: var(--red);
@@ -628,6 +635,7 @@
 
   /* 右分镜：带双特工切换 + 实时 3D 视差倾斜 + 红刀闪切翻转的立绘分镜框 */
   .portrait-panel {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 11px;
@@ -1118,7 +1126,7 @@
   /* 翻转控制条 */
   .flip-controls {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 10px;
     align-items: stretch;
   }
@@ -1473,12 +1481,13 @@
   /* 第三大分镜：红桃教范条令单 + 撕裂显影加急密电 */
   .intel-spread {
     display: grid;
-    grid-template-columns: 1.18fr 0.82fr;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
     gap: 18px;
     align-items: stretch;
   }
 
   .manual-panel {
+    min-width: 0;
     background: var(--paper);
     border: var(--line-heavy) solid var(--ink);
     box-shadow: 6px 6px 0 var(--ink);
@@ -1488,6 +1497,7 @@
 
   .manual-banner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
@@ -1517,12 +1527,13 @@
     padding: 16px 18px;
     list-style: none;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
   .clause-row {
     display: grid;
-    grid-template-columns: 76px 1fr;
+    grid-template-columns: 76px minmax(0, 1fr);
     gap: 12px;
     align-items: start;
     padding: 11px 12px;
@@ -1568,12 +1579,15 @@
   }
 
   .right-panels {
+    min-width: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
   .note-panel {
     position: relative;
+    min-width: 0;
     padding: 18px 20px;
     background: var(--paper);
     border: var(--line-heavy) solid var(--ink);
@@ -1608,6 +1622,7 @@
 
   .note-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -1648,11 +1663,13 @@
   .redacted {
     position: relative;
     display: inline-block;
+    max-width: 100%;
     padding: 1px 7px;
     margin: 0 2px;
     background: var(--red);
     color: var(--paper);
     overflow: hidden;
+    overflow-wrap: break-word;
     vertical-align: baseline;
   }
 
@@ -1689,11 +1706,12 @@
   /* 第四大分镜：底部阅览须知与合规声明 */
   .notice-spread {
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
     gap: 18px;
   }
 
   .notice-card {
+    min-width: 0;
     padding: 16px 20px;
     background: var(--paper-off);
     border: var(--line-mid) solid var(--ink);
@@ -1727,11 +1745,14 @@
   }
 
   .legal-column {
+    min-width: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
   .legal-panel {
+    min-width: 0;
     padding: 14px 16px;
     background: var(--paper);
     border: var(--line-mid) solid var(--red);
@@ -1799,6 +1820,8 @@
   .creator-profile {
     position: relative;
     z-index: 1;
+    min-width: 0;
+    flex: 1 1 220px;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -1842,6 +1865,8 @@
   }
 
   .creator-info {
+    min-width: 0;
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -2004,7 +2029,7 @@
     .stage-grid,
     .intel-spread,
     .notice-spread {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .speech-bubble::before,
@@ -2018,23 +2043,322 @@
       margin: 0 auto;
     }
 
+    .flip-scene {
+      flex: none;
+    }
+
+    .flip-tilt-wrap {
+      height: auto;
+    }
+
     .flip-card {
-      min-height: 460px;
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 3 / 4;
     }
   }
 
   @media (max-width: 560px) {
+    body {
+      padding: 12px 10px 28px;
+    }
+
     .manga-page {
-      box-shadow: 5px 5px 0 var(--red), 9px 9px 0 var(--ink);
+      box-shadow: 4px 4px 0 var(--red), 7px 7px 0 var(--ink);
+    }
+
+    .spread-body {
+      padding: 12px;
+      gap: 18px;
+    }
+
+    .issue-meta {
+      padding: 10px 12px;
+      gap: 6px 10px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+
+    .issue-seal {
+      width: 100%;
+      clip-path: none;
+      padding: 9px 14px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+    }
+
+    .ticker-bar {
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+    }
+
+    .hero-panel {
+      padding: 16px 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .hero-bg-kanji {
+      font-size: 88px;
+      bottom: 48px;
+    }
+
+    .hero-top-row {
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tag-ink,
+    .tag-red-stamp {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      max-width: 100%;
+    }
+
+    .hero-title .red-strike {
+      padding: 2px 10px 4px 8px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .speech-bubble {
+      margin: 16px 0 14px;
+      padding: 13px 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .speech-text {
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .speech-caption {
+      font-size: 12.5px;
+      line-height: 1.6;
     }
 
     .dossier-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      margin-bottom: 14px;
+    }
+
+    .hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: calc(100% - 8px);
+      margin-inline: 4px;
+      min-height: 44px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      transform: skewX(-5deg);
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .btn-primary > * {
+      transform: skewX(5deg);
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus-visible {
+      transform: skewX(-5deg) translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .btn-primary:hover .ico {
+      transform: skewX(5deg) translateX(4px);
+    }
+
+    .room-stamp {
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+      text-align: center;
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .agent-switcher {
+      gap: 6px;
+    }
+
+    .agent-tab {
+      min-height: 38px;
+      padding: 7px 6px;
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+      gap: 4px;
+      transform: skewX(-4deg);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .agent-tab > * {
+      transform: skewX(4deg);
+    }
+
+    .agent-tab:hover,
+    .agent-tab:focus-visible {
+      transform: skewX(-4deg) translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .flip-face {
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .flip-face-back {
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .comic-corner-top {
+      top: 8px;
+      left: 8px;
+      right: 8px;
+    }
+
+    .corner-box {
+      padding: 3px 8px;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+    }
+
+    .vertical-seal {
+      padding: 6px 4px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+    }
+
+    .slot-placeholder {
+      padding: 40px 14px 46px;
+    }
+
+    .placeholder-plate {
+      padding: 14px 12px;
+    }
+
+    .manga-emblem {
+      width: 58px;
+      height: 58px;
+      margin-bottom: 8px;
+    }
+
+    .slot-title {
+      font-size: 16px;
+    }
+
+    .frame-footer-strip {
+      padding: 8px 10px;
+      font-size: 11.5px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .strip-hint {
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .flip-controls {
+      gap: 8px;
+    }
+
+    .side-badge {
+      padding: 0 9px;
+      min-height: 40px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .flip-btn {
+      min-height: 40px;
+      padding: 8px 10px;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      box-shadow: 3px 3px 0 var(--red);
+    }
+
+    .panel-header {
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-header-left {
+      gap: 8px;
+    }
+
+    .red-block {
+      width: 11px;
+      height: 22px;
+    }
+
+    .panel-header h2 {
+      font-size: 18px;
+    }
+
+    .panel-header-note {
+      font-size: 11px;
+      padding: 3px 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .stage-grid {
+      gap: 14px;
+    }
+
+    .stage-panel {
+      padding: 16px 14px 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .stage-kanji {
+      font-size: 56px;
+    }
+
+    .stage-panel h3 {
+      font-size: 17px;
+    }
+
+    .stage-panel p {
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .stage-action {
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+
+    .manual-panel,
+    .note-panel {
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .note-panel.dark-wire {
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .manual-banner {
+      padding: 10px 12px;
+      gap: 8px;
+    }
+
+    .manual-banner strong {
+      font-size: 14.5px;
+    }
+
+    .clause-list {
+      padding: 12px;
+      gap: 10px;
     }
 
     .clause-row {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 6px;
+      padding: 10px 11px;
     }
 
     .clause-stamp {
@@ -2042,15 +2366,130 @@
       padding: 3px 10px;
     }
 
-    .issue-meta {
-      padding: 10px 14px;
-      gap: 6px 10px;
+    .clause-body {
+      font-size: 13px;
+      line-height: 1.65;
     }
 
-    .issue-seal {
+    .note-panel {
+      padding: 14px;
+    }
+
+    .note-head strong {
+      font-size: 14.5px;
+    }
+
+    .note-panel p {
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .notice-card {
+      padding: 14px;
+    }
+
+    .notice-card ul {
+      padding-left: 16px;
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+
+    .legal-panel {
+      padding: 12px 13px;
+    }
+
+    .legal-panel strong {
+      font-size: 13px;
+    }
+
+    .legal-panel p {
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    .creator-band {
+      margin-top: 14px;
+      padding: 14px;
+      gap: 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .creator-profile {
+      gap: 12px;
+    }
+
+    .creator-avatar-wrap {
+      width: 60px;
+      height: 60px;
+    }
+
+    .creator-name {
+      font-size: 18px;
+    }
+
+    .creator-sub {
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .creator-actions {
       width: 100%;
-      clip-path: none;
-      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .community-btn {
+      width: calc(100% - 8px);
+      margin-inline: 4px;
+      min-height: 42px;
+      padding: 9px 14px;
+      font-size: 13px;
+      transform: skewX(-5deg);
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .community-btn > * {
+      transform: skewX(5deg);
+    }
+
+    .community-btn:hover,
+    .community-btn:focus-visible {
+      transform: skewX(-5deg) translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .copy-link-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .manga-footer {
+      padding: 12px 14px;
+      font-size: 12px;
+      gap: 6px 10px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    body {
+      padding: 8px 8px 22px;
+    }
+
+    .spread-body {
+      padding: 10px;
+      gap: 15px;
+    }
+
+    .hero-title {
+      font-size: clamp(20px, 6.4vw, 24px);
+    }
+
+    .flip-controls {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
