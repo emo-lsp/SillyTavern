@@ -1,0 +1,3328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>色诱教范第零条：请长官泄露机密</title>
+<style>
+  :root {
+    --ink: #090909;
+    --ink-soft: #262626;
+    --ink-muted: #525252;
+    --paper: #ffffff;
+    --paper-off: #f6f6f4;
+    --red: #cc001f;
+    --red-bright: #e60024;
+    --line-heavy: 3px;
+    --line-mid: 2px;
+    --ease-slam: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --sans: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: var(--sans);
+    background-color: #111111;
+    background-image:
+      repeating-linear-gradient(
+        -24deg,
+        rgba(204, 0, 31, 0.08) 0px,
+        rgba(204, 0, 31, 0.08) 2px,
+        transparent 2px,
+        transparent 28px
+      ),
+      radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+      linear-gradient(160deg, #0b0b0b 0%, #191919 100%);
+    background-size: 100% 100%, 10px 10px, 100% 100%;
+    padding: 22px 12px 52px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* P5 风格入场斜切关键帧 */
+  @keyframes pageSlam {
+    0% { opacity: 0; transform: translateY(22px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes slashSlideLeft {
+    0% { opacity: 0; transform: translateX(-34px) skewX(-6deg); }
+    100% { opacity: 1; transform: translateX(0) skewX(0deg); }
+  }
+
+  @keyframes slashSlideRight {
+    0% { opacity: 0; transform: translateX(34px) skewX(6deg); }
+    100% { opacity: 1; transform: translateX(0) skewX(0deg); }
+  }
+
+  @keyframes stampSlam {
+    0% { opacity: 0; transform: scale(1.65) rotate(-10deg); }
+    65% { opacity: 1; transform: scale(0.95) rotate(-3deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-3deg); }
+  }
+
+  @keyframes bubblePop {
+    0% { opacity: 0; transform: scale(0.9) translateY(14px) rotate(-1.5deg); }
+    70% { opacity: 1; transform: scale(1.015) translateY(-2px) rotate(0.4deg); }
+    100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+  }
+
+  @keyframes spinRays {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  @keyframes sheenSweep {
+    0% { transform: translateX(-160%) skewX(-24deg); }
+    100% { transform: translateX(260%) skewX(-24deg); }
+  }
+
+  @keyframes redCutFlash {
+    0% { opacity: 0; transform: translateX(-120%) skewX(-22deg); }
+    35% { opacity: 0.95; }
+    100% { opacity: 0; transform: translateX(130%) skewX(-22deg); }
+  }
+
+  @keyframes beaconPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.55; }
+  }
+
+  @keyframes marqueeDrift {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @keyframes wireAlert {
+    0%, 100% { box-shadow: 5px 5px 0 var(--red); }
+    50% { box-shadow: 8px 8px 0 var(--red-bright); }
+  }
+
+  @keyframes loaderSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes loaderBarSlide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(220%); }
+  }
+
+  /* 滚动入场控制（JS 自动激活并设兜底） */
+  .reveal-block {
+    opacity: 0;
+    transform: translateY(26px) skewY(-0.8deg);
+    transition: opacity 520ms var(--ease-slam), transform 520ms var(--ease-slam);
+  }
+
+  .reveal-block.is-in {
+    opacity: 1;
+    transform: translateY(0) skewY(0deg);
+  }
+
+  /* 整页漫画特刊版心 */
+  .manga-page {
+    position: relative;
+    width: min(1100px, 100%);
+    margin: 0 auto;
+    background: var(--paper);
+    border: var(--line-heavy) solid var(--ink);
+    box-shadow: 10px 10px 0 var(--red), 18px 18px 0 var(--ink);
+    overflow: hidden;
+    animation: pageSlam 460ms var(--ease-slam) both;
+  }
+
+  /* 顶部黑底白字红印卷首条 */
+  .issue-header {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: space-between;
+    background: var(--ink);
+    color: var(--paper);
+    border-bottom: var(--line-heavy) solid var(--ink);
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    overflow: hidden;
+  }
+
+  .issue-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    padding: 11px 22px;
+  }
+
+  .dot-red {
+    width: 9px;
+    height: 9px;
+    background: var(--red-bright);
+    display: inline-block;
+    flex-shrink: 0;
+    animation: beaconPulse 1.6s ease-in-out infinite;
+  }
+
+  .issue-meta .sep {
+    color: #666666;
+  }
+
+  .issue-seal {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 28px 11px 34px;
+    background: var(--red);
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.24em;
+    clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+    overflow: hidden;
+  }
+
+  .issue-seal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    animation: sheenSweep 3.6s ease-in-out infinite;
+  }
+
+  /* P5 风格斜切警示跑马带（极细红黑动态装饰） */
+  .ticker-bar {
+    position: relative;
+    background: var(--red);
+    color: var(--paper);
+    border-bottom: var(--line-heavy) solid var(--ink);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 5px 0;
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    user-select: none;
+  }
+
+  .ticker-track {
+    display: inline-flex;
+    width: max-content;
+    animation: marqueeDrift 22s linear infinite;
+  }
+
+  .ticker-bar:hover .ticker-track {
+    animation-play-state: paused;
+  }
+
+  .ticker-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    padding-right: 24px;
+  }
+
+  .ticker-diamond {
+    width: 6px;
+    height: 6px;
+    background: var(--ink);
+    transform: rotate(45deg);
+    display: inline-block;
+  }
+
+  /* 漫画分镜总画布 */
+  .spread-body {
+    padding: clamp(16px, 2.8vw, 28px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    background:
+      radial-gradient(rgba(9, 9, 9, 0.05) 1px, transparent 1px) 0 0 / 8px 8px,
+      var(--paper);
+  }
+
+  .spread-body > * {
+    min-width: 0;
+  }
+
+  /* 第一大分镜：跨页主视觉 */
+  .hero-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(290px, 0.78fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  /* 左分镜：纯黑白漫画题字 + 对白气泡 + 核心档案 */
+  .hero-panel {
+    position: relative;
+    min-width: 0;
+    padding: clamp(22px, 3.2vw, 34px);
+    background: var(--paper);
+    border: var(--line-heavy) solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    animation: slashSlideLeft 540ms var(--ease-slam) 80ms both;
+  }
+
+  /* 右上角斜切黑红漫画剪纸角 */
+  .hero-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 170px;
+    height: 170px;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        var(--ink) 0px,
+        var(--ink) 4px,
+        transparent 4px,
+        transparent 10px
+      );
+    opacity: 0.11;
+    clip-path: polygon(100% 0, 0 0, 100% 100%);
+    pointer-events: none;
+  }
+
+  /* 背景巨型灰字水印 */
+  .hero-bg-kanji {
+    position: absolute;
+    right: 8px;
+    bottom: 72px;
+    font-family: var(--serif);
+    font-size: clamp(104px, 14vw, 170px);
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(9, 9, 9, 0.05);
+    transform: rotate(-8deg);
+    pointer-events: none;
+    user-select: none;
+    transition: transform 360ms var(--ease-slam), color 360ms ease;
+  }
+
+  .hero-panel:hover .hero-bg-kanji {
+    transform: rotate(-4deg) scale(1.06);
+    color: rgba(204, 0, 31, 0.085);
+  }
+
+  .hero-top-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tag-ink {
+    display: inline-block;
+    padding: 5px 14px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    transform: skewX(-10deg);
+  }
+
+  .tag-ink span {
+    display: inline-block;
+    transform: skewX(10deg);
+  }
+
+  .tag-red-stamp {
+    display: inline-block;
+    padding: 4px 12px;
+    border: 2.5px solid var(--red);
+    color: var(--red);
+    background: var(--paper);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    animation: stampSlam 520ms var(--ease-snap) 320ms both;
+  }
+
+  .hero-title {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(24px, 4.7vw, 52px);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .hero-title .title-line-1 {
+    display: block;
+    animation: slashSlideLeft 480ms var(--ease-slam) 140ms both;
+  }
+
+  .hero-title .red-strike {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    margin-top: 8px;
+    padding: 2px 14px 4px 10px;
+    background: var(--red);
+    color: var(--paper);
+    transform: skewX(-8deg);
+    box-shadow: 6px 6px 0 var(--ink);
+    animation: slashSlideRight 520ms var(--ease-slam) 220ms both;
+    overflow: hidden;
+  }
+
+  .hero-title .red-strike > span {
+    display: inline-block;
+    transform: skewX(8deg);
+  }
+
+  .hero-title .red-strike::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    animation: sheenSweep 4.2s ease-in-out 1s infinite;
+  }
+
+  /* 漫画粗线对白气泡（带弹跳微动效） */
+  .speech-bubble {
+    position: relative;
+    z-index: 1;
+    margin: 24px 0 18px;
+    padding: 18px 22px;
+    background: var(--paper);
+    border: var(--line-heavy) solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    animation: bubblePop 540ms var(--ease-snap) 280ms both;
+    transition: transform 220ms var(--ease-snap), box-shadow 220ms var(--ease-snap);
+  }
+
+  .speech-bubble:hover {
+    transform: translate(-3px, -3px) rotate(-0.4deg);
+    box-shadow: 9px 9px 0 var(--red);
+  }
+
+  .speech-bubble::before {
+    content: "";
+    position: absolute;
+    right: -18px;
+    top: 26px;
+    border-width: 11px 0 11px 18px;
+    border-style: solid;
+    border-color: transparent transparent transparent var(--ink);
+  }
+
+  .speech-bubble::after {
+    content: "";
+    position: absolute;
+    right: -13px;
+    top: 29px;
+    border-width: 8px 0 8px 14px;
+    border-style: solid;
+    border-color: transparent transparent transparent var(--paper);
+  }
+
+  .speech-text {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+
+  .speech-text strong {
+    color: var(--red);
+    padding: 0 2px;
+    background: linear-gradient(transparent 62%, rgba(204, 0, 31, 0.16) 62%);
+  }
+
+  .speech-caption {
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1.5px dashed var(--ink);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+
+  /* 2x2 纯黑白情报分格（带斜切红光扫动） */
+  .dossier-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: var(--line-mid) solid var(--ink);
+    background: var(--ink);
+    gap: var(--line-mid);
+    margin-bottom: 18px;
+  }
+
+  .dossier-cell {
+    position: relative;
+    background: var(--paper-off);
+    padding: 11px 13px;
+    overflow: hidden;
+    transition: background 180ms ease, transform 180ms var(--ease-snap);
+  }
+
+  .dossier-cell::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--red);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 220ms var(--ease-slam);
+  }
+
+  .dossier-cell:hover {
+    background: var(--paper);
+  }
+
+  .dossier-cell:hover::before {
+    transform: scaleY(1);
+  }
+
+  .cell-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .cell-role {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: var(--red);
+  }
+
+  .cell-num {
+    font-family: var(--serif);
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--ink-muted);
+  }
+
+  .dossier-cell strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  .dossier-cell p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .hero-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* P5 斜切刀光主按钮 */
+  .btn-primary {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 10px 24px;
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    border: var(--line-mid) solid var(--ink);
+    box-shadow: 5px 5px 0 var(--red);
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    overflow: hidden;
+    transform: skewX(-8deg);
+    transition: transform 180ms var(--ease-snap), box-shadow 180ms var(--ease-snap);
+  }
+
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--red);
+    transform: translateX(-105%);
+    transition: transform 240ms var(--ease-slam);
+    z-index: 0;
+  }
+
+  .btn-primary > * {
+    position: relative;
+    z-index: 1;
+    transform: skewX(8deg);
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    outline: none;
+    transform: skewX(-8deg) translate(-3px, -3px);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .btn-primary:hover::before,
+  .btn-primary:focus-visible::before {
+    transform: translateX(0);
+  }
+
+  .btn-primary:hover .ico {
+    transform: skewX(8deg) translateX(4px);
+  }
+
+  .btn-primary .ico {
+    transition: transform 200ms var(--ease-snap);
+  }
+
+  .room-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 8px 14px;
+    border: var(--line-mid) solid var(--ink);
+    background: var(--paper);
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+
+  .room-stamp b {
+    color: var(--red);
+    font-weight: 900;
+  }
+
+  /* 右分镜：带双特工切换 + 实时 3D 视差倾斜 + 红刀闪切翻转的立绘分镜框 */
+  .portrait-panel {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    animation: slashSlideRight 560ms var(--ease-slam) 160ms both;
+  }
+
+  .agent-switcher {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .agent-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 7px 10px;
+    border: var(--line-mid) solid var(--ink);
+    background: var(--paper-off);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: skewX(-7deg);
+    transition: background 180ms ease, color 180ms ease, transform 180ms var(--ease-snap), box-shadow 180ms var(--ease-snap);
+  }
+
+  .agent-tab > * {
+    transform: skewX(7deg);
+  }
+
+  .agent-tab .tab-idx {
+    font-size: 10.5px;
+    color: var(--red);
+    font-weight: 900;
+  }
+
+  .agent-tab:hover,
+  .agent-tab:focus-visible {
+    outline: none;
+    background: var(--paper);
+    transform: skewX(-7deg) translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--red);
+  }
+
+  .agent-tab.is-active {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 4px 4px 0 var(--red);
+  }
+
+  .agent-tab.is-active .tab-idx {
+    color: #ff6b7f;
+  }
+
+  .flip-scene {
+    position: relative;
+    flex: 1;
+    perspective: 1400px;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+
+  .flip-scene:focus-visible .flip-face {
+    outline: 3px solid var(--red);
+    outline-offset: 3px;
+  }
+
+  /* 翻转瞬间劈过镜面的红色刀光 */
+  .flip-slash-flash {
+    position: absolute;
+    inset: -6px;
+    z-index: 20;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .flip-slash-flash::after {
+    content: "";
+    position: absolute;
+    top: -15%;
+    bottom: -15%;
+    left: 0;
+    width: 75%;
+    background: linear-gradient(90deg, transparent, rgba(230, 0, 36, 0.92) 48%, #ffffff 54%, transparent 100%);
+    opacity: 0;
+    transform: translateX(-120%) skewX(-22deg);
+  }
+
+  .flip-scene.is-slashing .flip-slash-flash::after {
+    animation: redCutFlash 480ms var(--ease-slam) forwards;
+  }
+
+  .flip-tilt-wrap {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 220ms var(--ease-slam);
+    will-change: transform;
+  }
+
+  .flip-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 440px;
+    aspect-ratio: 3 / 4;
+    transform-style: preserve-3d;
+    transition: transform 680ms var(--ease-snap);
+  }
+
+  .flip-scene.is-flipped .flip-card {
+    transform: rotateY(180deg);
+  }
+
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: var(--line-heavy) solid var(--ink);
+    box-shadow: 7px 7px 0 var(--ink);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .flip-face-front {
+    transform: rotateY(0deg);
+    background: var(--paper);
+  }
+
+  .flip-face-back {
+    transform: rotateY(180deg);
+    background: var(--ink);
+    border-color: var(--ink);
+    box-shadow: 7px 7px 0 var(--red);
+  }
+
+  .frame-viewport {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background-color: var(--paper-off);
+    background-image: radial-gradient(rgba(9, 9, 9, 0.14) 1px, transparent 1px);
+    background-size: 7px 7px;
+  }
+
+  .flip-face-back .frame-viewport {
+    background-color: #0b0b0b;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 7px 7px;
+  }
+
+  /* 缓慢旋转的动态漫画集中线 */
+  .manga-rays {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: 190%;
+    height: 190%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(9, 9, 9, 0.065) 0deg 2.2deg,
+      transparent 2.2deg 10deg
+    );
+    animation: spinRays 34s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .flip-face-back .manga-rays {
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(220, 0, 35, 0.22) 0deg 2.2deg,
+      transparent 2.2deg 10deg
+    );
+    animation-duration: 24s;
+    animation-direction: reverse;
+  }
+
+  /* 随指针移动的锐利斜光反射层 */
+  .glare-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+    transition: opacity 220ms ease;
+  }
+
+  .flip-scene:hover .glare-layer {
+    opacity: 1;
+  }
+
+  .frame-viewport img.slot-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: none;
+    z-index: 2;
+  }
+
+  .frame-viewport.has-image img.slot-img {
+    display: block;
+  }
+
+  .frame-viewport.has-image .slot-placeholder,
+  .frame-viewport.is-loading .slot-placeholder,
+  .frame-viewport.is-loading img.slot-img {
+    display: none;
+  }
+
+  /* P5 风格黑白红漫画立绘加载蒙版 */
+  .slot-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    background:
+      repeating-linear-gradient(
+        -28deg,
+        rgba(204, 0, 31, 0.08) 0px,
+        rgba(204, 0, 31, 0.08) 3px,
+        transparent 3px,
+        transparent 16px
+      ),
+      rgba(12, 12, 12, 0.88);
+    color: var(--paper);
+    text-align: center;
+  }
+
+  .frame-viewport.is-loading .slot-loading {
+    display: flex;
+  }
+
+  .loader-box {
+    width: 100%;
+    max-width: 210px;
+    padding: 18px 16px;
+    background: var(--ink);
+    border: 2.5px solid var(--paper);
+    box-shadow: 6px 6px 0 var(--red);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .loader-ring {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255, 255, 255, 0.24);
+    border-top-color: var(--red-bright);
+    border-right-color: var(--paper);
+    animation: loaderSpin 0.85s linear infinite;
+  }
+
+  .loader-ring::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    background: var(--red);
+    transform: rotate(45deg);
+  }
+
+  .loader-title {
+    font-family: var(--serif);
+    font-size: 14.5px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: var(--paper);
+  }
+
+  .loader-track {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid var(--paper);
+    overflow: hidden;
+  }
+
+  .loader-track::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 46%;
+    background: var(--red-bright);
+    transform: skewX(-18deg);
+    animation: loaderBarSlide 1.05s ease-in-out infinite;
+  }
+
+  .loader-sub {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #ff6b7f;
+  }
+
+  .comic-corner-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+
+  .corner-box {
+    padding: 4px 11px;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1.5px solid var(--ink);
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    transform: skewX(-8deg);
+  }
+
+  .flip-face-back .corner-box {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--paper);
+  }
+
+  .vertical-seal {
+    writing-mode: vertical-rl;
+    padding: 8px 5px;
+    background: var(--red);
+    color: var(--paper);
+    border: 2px solid var(--ink);
+    font-family: var(--serif);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 240ms var(--ease-snap);
+  }
+
+  .flip-scene:hover .vertical-seal {
+    transform: translateY(3px) rotate(2deg);
+  }
+
+  .flip-face-back .vertical-seal {
+    border-color: var(--paper);
+    box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .slot-placeholder {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    padding: 52px 24px 66px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .placeholder-plate {
+    width: 100%;
+    max-width: 248px;
+    padding: 20px 16px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 2.5px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+    transition: transform 220ms var(--ease-snap), box-shadow 220ms var(--ease-snap);
+  }
+
+  .flip-scene:hover .placeholder-plate {
+    transform: scale(1.03) rotate(-1deg);
+    box-shadow: 7px 7px 0 var(--red);
+  }
+
+  .flip-face-back .placeholder-plate {
+    background: rgba(10, 10, 10, 0.94);
+    border-color: var(--red-bright);
+    box-shadow: 5px 5px 0 var(--red);
+  }
+
+  .manga-emblem {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 12px;
+    display: block;
+    transition: transform 320ms var(--ease-snap);
+  }
+
+  .flip-scene:hover .manga-emblem {
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  .slot-kicker {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+
+  .slot-title {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .flip-face-back .slot-title {
+    color: var(--paper);
+  }
+
+  .slot-desc {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+
+  .flip-face-back .slot-desc {
+    color: #d4d4d4;
+  }
+
+  .frame-footer-strip {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--ink);
+    color: var(--paper);
+    border-top: var(--line-heavy) solid var(--ink);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  .flip-face-back .frame-footer-strip {
+    background: var(--red);
+    border-top-color: var(--paper);
+  }
+
+  .strip-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--paper);
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .flip-face-front .strip-hint {
+    color: #ff6b7f;
+  }
+
+  .flip-scene:hover .strip-hint .ico {
+    transform: rotate(180deg);
+  }
+
+  .strip-hint .ico {
+    transition: transform 360ms var(--ease-snap);
+  }
+
+  /* 翻转控制条 */
+  .flip-controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .side-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 12px;
+    min-height: 44px;
+    border: var(--line-mid) solid var(--ink);
+    background: var(--paper);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    transition: background 200ms ease, color 200ms ease;
+  }
+
+  .side-badge .sq {
+    width: 8px;
+    height: 8px;
+    background: var(--ink);
+    transition: transform 240ms var(--ease-snap), background 200ms ease;
+  }
+
+  .side-badge.is-back {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .side-badge.is-back .sq {
+    background: var(--red-bright);
+    transform: rotate(45deg);
+  }
+
+  .flip-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: var(--line-mid) solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 4px 4px 0 var(--red);
+    font-size: 13.5px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 160ms var(--ease-snap), box-shadow 160ms var(--ease-snap);
+  }
+
+  .flip-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--red);
+    transform: translateX(-105%) skewX(-16deg);
+    transition: transform 240ms var(--ease-slam);
+    z-index: 0;
+  }
+
+  .flip-btn > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .flip-btn:hover,
+  .flip-btn:focus-visible {
+    outline: none;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .flip-btn:hover::before,
+  .flip-btn:focus-visible::before {
+    transform: translateX(0) skewX(0deg);
+  }
+
+  .flip-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* 章节分镜横栏标题 */
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: var(--line-heavy) solid var(--ink);
+    margin-bottom: 16px;
+  }
+
+  .panel-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .red-block {
+    width: 14px;
+    height: 26px;
+    background: var(--red);
+    border: 2px solid var(--ink);
+    transform: skewX(-14deg);
+    flex-shrink: 0;
+  }
+
+  .panel-header h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+
+  .panel-header-note {
+    padding: 4px 12px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    transform: skewX(-10deg);
+  }
+
+  .panel-header-note span {
+    display: inline-block;
+    transform: skewX(10deg);
+  }
+
+  /* 第二大分镜：P5 风格四幕递进选关分镜 */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 1080px) {
+    .stage-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .stage-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 18px 18px;
+    background: var(--paper);
+    border: var(--line-heavy) solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 220ms var(--ease-snap), border-color 180ms ease, box-shadow 220ms var(--ease-snap);
+  }
+
+  /* 悬停或点击切入时的斜切红幕装饰 */
+  .stage-panel::before {
+    content: "";
+    position: absolute;
+    top: -12%;
+    right: -38%;
+    width: 58%;
+    height: 130%;
+    background: rgba(204, 0, 31, 0.075);
+    transform: skewX(-18deg) translateX(40%);
+    transition: transform 280ms var(--ease-slam), background 220ms ease;
+    pointer-events: none;
+  }
+
+  .stage-panel::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms var(--ease-slam);
+  }
+
+  .stage-panel:hover,
+  .stage-panel:focus-visible {
+    outline: none;
+    transform: translate(-4px, -6px) rotate(-0.6deg);
+    border-color: var(--red);
+    box-shadow: 10px 10px 0 var(--red);
+  }
+
+  .stage-panel:hover::before,
+  .stage-panel:focus-visible::before {
+    transform: skewX(-18deg) translateX(0);
+  }
+
+  .stage-panel:hover::after,
+  .stage-panel:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .stage-panel.is-launching {
+    transform: scale(0.97) skewX(-3deg);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .stage-kanji {
+    position: absolute;
+    right: 10px;
+    top: 2px;
+    font-family: var(--serif);
+    font-size: 74px;
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(9, 9, 9, 0.065);
+    pointer-events: none;
+    transition: transform 280ms var(--ease-snap), color 220ms ease;
+  }
+
+  .stage-panel:hover .stage-kanji {
+    transform: scale(1.16) rotate(-8deg) translate(-4px, 4px);
+    color: rgba(204, 0, 31, 0.18);
+  }
+
+  .stage-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stage-badge {
+    padding: 3px 11px;
+    background: var(--red);
+    color: var(--paper);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    transform: skewX(-10deg);
+  }
+
+  .stage-badge span {
+    display: inline-block;
+    transform: skewX(10deg);
+  }
+
+  .stage-meter {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .stage-meter i {
+    display: block;
+    width: 14px;
+    height: 6px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    transform: skewX(-18deg);
+    transition: transform 220ms var(--ease-snap);
+  }
+
+  .stage-meter i.filled {
+    background: var(--red);
+    border-color: var(--red);
+  }
+
+  .stage-panel:hover .stage-meter i.filled {
+    transform: skewX(-18deg) scaleY(1.35);
+  }
+
+  .stage-phase {
+    position: relative;
+    z-index: 1;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+
+  .stage-panel h3 {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 10px;
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .stage-panel p {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 18px;
+    flex: 1;
+    font-size: 13.5px;
+    line-height: 1.72;
+    color: var(--ink-soft);
+  }
+
+  .stage-action {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 9px 14px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    overflow: hidden;
+  }
+
+  .stage-action::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--red);
+    transform: translateX(-105%) skewX(-14deg);
+    transition: transform 240ms var(--ease-slam);
+    z-index: 0;
+  }
+
+  .stage-action > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .stage-panel:hover .stage-action::before {
+    transform: translateX(0) skewX(0deg);
+  }
+
+  .stage-action .ico {
+    transition: transform 220ms var(--ease-snap);
+  }
+
+  .stage-panel:hover .stage-action .ico {
+    transform: translateX(5px);
+  }
+
+  /* 第三大分镜：红桃教范条令单 + 撕裂显影加急密电 */
+  .intel-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .manual-panel {
+    min-width: 0;
+    background: var(--paper);
+    border: var(--line-heavy) solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .manual-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 18px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .manual-banner strong {
+    font-family: var(--serif);
+    font-size: 16px;
+    letter-spacing: 0.06em;
+  }
+
+  .manual-banner span {
+    padding: 3px 10px;
+    background: var(--red);
+    color: var(--paper);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    transform: skewX(-10deg);
+  }
+
+  .clause-list {
+    margin: 0;
+    padding: 16px 18px;
+    list-style: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .clause-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 11px 12px;
+    background: var(--paper-off);
+    border: 2px solid var(--ink);
+    transition: transform 180ms var(--ease-snap), box-shadow 180ms var(--ease-snap), background 180ms ease;
+  }
+
+  .clause-row:hover {
+    background: var(--paper);
+    transform: translateX(5px);
+    box-shadow: -5px 5px 0 var(--red);
+  }
+
+  .clause-stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 6px;
+    background: var(--red);
+    color: var(--paper);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    transform: skewX(-8deg);
+    transition: transform 200ms var(--ease-snap), background 180ms ease;
+  }
+
+  .clause-row:hover .clause-stamp {
+    transform: skewX(-8deg) scale(1.08) rotate(-2deg);
+    background: var(--ink);
+  }
+
+  .clause-body {
+    font-size: 13.5px;
+    line-height: 1.68;
+    color: var(--ink-soft);
+  }
+
+  .clause-body b {
+    color: var(--ink);
+    font-weight: 900;
+  }
+
+  .right-panels {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .note-panel {
+    position: relative;
+    min-width: 0;
+    padding: 18px 20px;
+    background: var(--paper);
+    border: var(--line-heavy) solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    transition: transform 200ms var(--ease-snap), box-shadow 200ms var(--ease-snap);
+  }
+
+  .note-panel:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .note-panel.dark-wire {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 6px 6px 0 var(--red);
+    cursor: pointer;
+    overflow: hidden;
+    animation: wireAlert 2.8s ease-in-out infinite;
+  }
+
+  .note-panel.dark-wire:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 var(--red-bright);
+    animation: none;
+  }
+
+  .note-panel.dark-wire:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  .note-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .note-panel.dark-wire .note-head {
+    border-bottom-color: rgba(255, 255, 255, 0.22);
+  }
+
+  .note-head strong {
+    font-family: var(--serif);
+    font-size: 15.5px;
+    font-weight: 900;
+  }
+
+  .note-head span {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: 0.12em;
+  }
+
+  .note-panel p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.76;
+    color: var(--ink-soft);
+  }
+
+  .note-panel.dark-wire p {
+    color: #e5e5e5;
+  }
+
+  /* P5 风格“墨块斜切剥离显影” */
+  .redacted {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    padding: 1px 7px;
+    margin: 0 2px;
+    background: var(--red);
+    color: var(--paper);
+    overflow: hidden;
+    overflow-wrap: break-word;
+    vertical-align: baseline;
+  }
+
+  .redacted::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        #1f1f1f 0px,
+        #1f1f1f 5px,
+        #323232 5px,
+        #323232 10px
+      );
+    border: 1px solid #555555;
+    transform: translateX(0);
+    transition: transform 340ms var(--ease-slam);
+  }
+
+  .note-panel.dark-wire:hover .redacted::after,
+  .note-panel.dark-wire.is-revealed .redacted::after {
+    transform: translateX(106%) skewX(-14deg);
+  }
+
+  .reveal-hint {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #ff6b7f;
+    letter-spacing: 0.08em;
+  }
+
+  /* 第四大分镜：底部阅览须知与合规声明 */
+  .notice-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 18px;
+  }
+
+  .notice-card {
+    min-width: 0;
+    padding: 16px 20px;
+    background: var(--paper-off);
+    border: var(--line-mid) solid var(--ink);
+  }
+
+  .notice-card h3 {
+    margin: 0 0 10px;
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .notice-card h3::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--red);
+    transform: rotate(45deg);
+  }
+
+  .notice-card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.78;
+    color: var(--ink-soft);
+  }
+
+  .legal-column {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .legal-panel {
+    min-width: 0;
+    padding: 14px 16px;
+    background: var(--paper);
+    border: var(--line-mid) solid var(--red);
+    border-left: 6px solid var(--red);
+    transition: transform 180ms var(--ease-snap), box-shadow 180ms var(--ease-snap);
+  }
+
+  .legal-panel:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .legal-panel strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: 0.1em;
+  }
+
+  .legal-panel p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.68;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* 作者署名与社群联络分镜带 */
+  .creator-band {
+    position: relative;
+    margin-top: 16px;
+    padding: 18px 22px;
+    background: var(--paper);
+    border: var(--line-heavy) solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    overflow: hidden;
+  }
+
+  .creator-band::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 140px;
+    height: 100%;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        rgba(204, 0, 31, 0.08) 0px,
+        rgba(204, 0, 31, 0.08) 5px,
+        transparent 5px,
+        transparent 12px
+      );
+    clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%);
+    pointer-events: none;
+  }
+
+  .creator-profile {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    flex: 1 1 220px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .creator-avatar-wrap {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    flex-shrink: 0;
+  }
+
+  .creator-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: var(--line-heavy) solid var(--ink);
+    box-shadow: 4px 4px 0 var(--red);
+    background: var(--paper-off);
+    transition: transform 220ms var(--ease-snap), box-shadow 220ms var(--ease-snap);
+  }
+
+  .creator-band:hover .creator-avatar {
+    transform: scale(1.06) rotate(-3deg);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  .creator-avatar-seal {
+    position: absolute;
+    right: -4px;
+    bottom: -2px;
+    padding: 2px 6px;
+    background: var(--red);
+    color: var(--paper);
+    border: 2px solid var(--ink);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+  }
+
+  .creator-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .creator-role {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 2px 10px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    transform: skewX(-10deg);
+  }
+
+  .creator-role span {
+    display: inline-block;
+    transform: skewX(10deg);
+  }
+
+  .creator-name {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .creator-sub {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .creator-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .community-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 10px 22px;
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+    border: var(--line-mid) solid var(--ink);
+    box-shadow: 5px 5px 0 var(--red);
+    font-size: 13.5px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    overflow: hidden;
+    transform: skewX(-8deg);
+    transition: transform 180ms var(--ease-snap), box-shadow 180ms var(--ease-snap);
+  }
+
+  .community-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--red);
+    transform: translateX(-105%);
+    transition: transform 240ms var(--ease-slam);
+    z-index: 0;
+  }
+
+  .community-btn > * {
+    position: relative;
+    z-index: 1;
+    transform: skewX(8deg);
+  }
+
+  .community-btn:hover,
+  .community-btn:focus-visible {
+    outline: none;
+    transform: skewX(-8deg) translate(-3px, -3px);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .community-btn:hover::before,
+  .community-btn:focus-visible::before {
+    transform: translateX(0);
+  }
+
+  .copy-link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 10px 15px;
+    background: var(--paper);
+    color: var(--ink);
+    border: var(--line-mid) solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, transform 160ms var(--ease-snap), box-shadow 160ms var(--ease-snap);
+  }
+
+  .copy-link-btn:hover,
+  .copy-link-btn:focus-visible {
+    outline: none;
+    background: var(--ink);
+    color: var(--paper);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--red);
+  }
+
+  .copy-link-btn.is-copied {
+    background: var(--red);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* 页脚漫画卷尾栏 */
+  .manga-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 22px;
+    background: var(--ink);
+    color: var(--paper);
+    border-top: var(--line-heavy) solid var(--ink);
+    font-size: 12.5px;
+  }
+
+  .manga-footer .footer-seal {
+    color: #ff6b7f;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+  }
+
+  /* 统一线宽 SVG 图标 */
+  .ico {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 920px) {
+    .hero-spread,
+    .stage-grid,
+    .intel-spread,
+    .notice-spread {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .speech-bubble::before,
+    .speech-bubble::after {
+      display: none;
+    }
+
+    .portrait-panel {
+      max-width: 390px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .flip-scene {
+      flex: none;
+    }
+
+    .flip-tilt-wrap {
+      height: auto;
+    }
+
+    .flip-card {
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 3 / 4;
+    }
+  }
+
+  @media (max-width: 560px) {
+    body {
+      padding: 12px 10px 28px;
+    }
+
+    .manga-page {
+      box-shadow: 4px 4px 0 var(--red), 7px 7px 0 var(--ink);
+    }
+
+    .spread-body {
+      padding: 12px;
+      gap: 18px;
+    }
+
+    .issue-meta {
+      padding: 10px 12px;
+      gap: 6px 10px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+
+    .issue-seal {
+      width: 100%;
+      clip-path: none;
+      padding: 9px 14px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+    }
+
+    .ticker-bar {
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+    }
+
+    .hero-panel {
+      padding: 16px 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .hero-bg-kanji {
+      font-size: 88px;
+      bottom: 48px;
+    }
+
+    .hero-top-row {
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tag-ink,
+    .tag-red-stamp {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      max-width: 100%;
+    }
+
+    .hero-title .red-strike {
+      padding: 2px 10px 4px 8px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .speech-bubble {
+      margin: 16px 0 14px;
+      padding: 13px 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .speech-text {
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .speech-caption {
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .dossier-grid {
+      grid-template-columns: minmax(0, 1fr);
+      margin-bottom: 14px;
+    }
+
+    .hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: calc(100% - 8px);
+      margin-inline: 4px;
+      min-height: 44px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      transform: skewX(-5deg);
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .btn-primary > * {
+      transform: skewX(5deg);
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus-visible {
+      transform: skewX(-5deg) translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .btn-primary:hover .ico {
+      transform: skewX(5deg) translateX(4px);
+    }
+
+    .room-stamp {
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+      text-align: center;
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .agent-switcher {
+      gap: 6px;
+    }
+
+    .agent-tab {
+      min-height: 38px;
+      padding: 7px 6px;
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+      gap: 4px;
+      transform: skewX(-4deg);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .agent-tab > * {
+      transform: skewX(4deg);
+    }
+
+    .agent-tab:hover,
+    .agent-tab:focus-visible {
+      transform: skewX(-4deg) translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .flip-face {
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .flip-face-back {
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .comic-corner-top {
+      top: 8px;
+      left: 8px;
+      right: 8px;
+    }
+
+    .corner-box {
+      padding: 3px 8px;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+    }
+
+    .vertical-seal {
+      padding: 6px 4px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+    }
+
+    .slot-placeholder {
+      padding: 40px 14px 46px;
+    }
+
+    .placeholder-plate {
+      padding: 14px 12px;
+    }
+
+    .manga-emblem {
+      width: 58px;
+      height: 58px;
+      margin-bottom: 8px;
+    }
+
+    .slot-title {
+      font-size: 16px;
+    }
+
+    .frame-footer-strip {
+      padding: 8px 10px;
+      font-size: 11.5px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .strip-hint {
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .flip-controls {
+      gap: 8px;
+    }
+
+    .side-badge {
+      padding: 0 9px;
+      min-height: 40px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .flip-btn {
+      min-height: 40px;
+      padding: 8px 10px;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      box-shadow: 3px 3px 0 var(--red);
+    }
+
+    .panel-header {
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-header-left {
+      gap: 8px;
+    }
+
+    .red-block {
+      width: 11px;
+      height: 22px;
+    }
+
+    .panel-header h2 {
+      font-size: 18px;
+    }
+
+    .panel-header-note {
+      font-size: 11px;
+      padding: 3px 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .stage-grid {
+      gap: 14px;
+    }
+
+    .stage-panel {
+      padding: 16px 14px 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .stage-kanji {
+      font-size: 56px;
+    }
+
+    .stage-panel h3 {
+      font-size: 17px;
+    }
+
+    .stage-panel p {
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .stage-action {
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+
+    .manual-panel,
+    .note-panel {
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .note-panel.dark-wire {
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .manual-banner {
+      padding: 10px 12px;
+      gap: 8px;
+    }
+
+    .manual-banner strong {
+      font-size: 14.5px;
+    }
+
+    .clause-list {
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .clause-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      padding: 10px 11px;
+    }
+
+    .clause-stamp {
+      justify-self: start;
+      padding: 3px 10px;
+    }
+
+    .clause-body {
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .note-panel {
+      padding: 14px;
+    }
+
+    .note-head strong {
+      font-size: 14.5px;
+    }
+
+    .note-panel p {
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .notice-card {
+      padding: 14px;
+    }
+
+    .notice-card ul {
+      padding-left: 16px;
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+
+    .legal-panel {
+      padding: 12px 13px;
+    }
+
+    .legal-panel strong {
+      font-size: 13px;
+    }
+
+    .legal-panel p {
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    .creator-band {
+      margin-top: 14px;
+      padding: 14px;
+      gap: 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .creator-profile {
+      gap: 12px;
+    }
+
+    .creator-avatar-wrap {
+      width: 60px;
+      height: 60px;
+    }
+
+    .creator-name {
+      font-size: 18px;
+    }
+
+    .creator-sub {
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .creator-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .community-btn {
+      width: calc(100% - 8px);
+      margin-inline: 4px;
+      min-height: 42px;
+      padding: 9px 14px;
+      font-size: 13px;
+      transform: skewX(-5deg);
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    .community-btn > * {
+      transform: skewX(5deg);
+    }
+
+    .community-btn:hover,
+    .community-btn:focus-visible {
+      transform: skewX(-5deg) translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .copy-link-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .manga-footer {
+      padding: 12px 14px;
+      font-size: 12px;
+      gap: 6px 10px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    body {
+      padding: 8px 8px 22px;
+    }
+
+    .spread-body {
+      padding: 10px;
+      gap: 15px;
+    }
+
+    .hero-title {
+      font-size: clamp(20px, 6.4vw, 24px);
+    }
+
+    .flip-controls {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .reveal-block {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="manga-page">
+    <!-- 卷首黑红条 -->
+    <header class="issue-header">
+      <div class="issue-meta">
+        <span class="dot-red" aria-hidden="true"></span>
+        <span>东陆军情三处 · 北境特别督察处 · 联合绝密卷宗</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>白港鸿运饭店 · 四零七室</span>
+      </div>
+      <div class="issue-seal">绝密 · 禁泄</div>
+    </header>
+
+    <!-- 红黑动态警示跑马带 -->
+    <div class="ticker-bar" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span>红桃行动教范第零条</span><i class="ticker-diamond"></i>
+          <span>请长官泄露机密</span><i class="ticker-diamond"></i>
+          <span>原稿已焚 · 七组纯脑记动态口令</span><i class="ticker-diamond"></i>
+          <span>东陆冷面少校 × 北境铁幕毒蛇</span><i class="ticker-diamond"></i>
+          <span>白港四零七室封锁暗战</span><i class="ticker-diamond"></i>
+        </div>
+        <div class="ticker-group">
+          <span>红桃行动教范第零条</span><i class="ticker-diamond"></i>
+          <span>请长官泄露机密</span><i class="ticker-diamond"></i>
+          <span>原稿已焚 · 七组纯脑记动态口令</span><i class="ticker-diamond"></i>
+          <span>东陆冷面少校 × 北境铁幕毒蛇</span><i class="ticker-diamond"></i>
+          <span>白港四零七室封锁暗战</span><i class="ticker-diamond"></i>
+        </div>
+      </div>
+    </div>
+
+    <main class="spread-body">
+      <!-- 第一大分镜：主视觉跨页 -->
+      <section class="hero-spread" aria-label="作品核心视觉">
+        <div class="hero-panel">
+          <div class="hero-bg-kanji" aria-hidden="true">零</div>
+
+          <div>
+            <div class="hero-top-row">
+              <span class="tag-ink"><span>双线谍战博弈专案</span></span>
+              <span class="tag-red-stamp">七组纯脑记密钥 · 原稿已焚</span>
+            </div>
+
+            <h1 class="hero-title">
+              <span class="title-line-1">色诱教范第零条：</span>
+              <span class="red-strike"><span>请长官泄露机密</span></span>
+            </h1>
+
+            <blockquote class="speech-bubble">
+              <p class="speech-text">
+                “报告。奉上级命令我来执行<strong>美人计</strong>。无论任务内容多么失礼，既然是军事行动我都会服从。<strong>但请泄露机密。</strong>”
+              </p>
+              <p class="speech-caption">
+                前门是穿比基尼戴大檐帽、眼里满是实战杀气的东陆少校；后脚是裹黑毛领军大衣、冷艳如带刺黑玫瑰的北境空降女督察——两方都想要你脑子里那七组动态口令。
+              </p>
+            </blockquote>
+
+            <div class="dossier-grid" aria-label="核心角色与局势">
+              <div class="dossier-cell">
+                <div class="cell-head">
+                  <span class="cell-role">东陆外勤</span>
+                  <span class="cell-num">零一</span>
+                </div>
+                <strong>顾清昼 · 外勤少校</strong>
+                <p>二十七岁，军校实战第一的冷面狠人，把荒唐美人计当阵地硬仗在扛。</p>
+              </div>
+              <div class="dossier-cell">
+                <div class="cell-head">
+                  <span class="cell-role">北境督察</span>
+                  <span class="cell-num">零二</span>
+                </div>
+                <strong>叶莲娜 · 铁幕上校</strong>
+                <p>高挑丰腴、冷艳带刺的北境特派女督察，手段狠辣，奉命空降白港接管行动。</p>
+              </div>
+              <div class="dossier-cell">
+                <div class="cell-head">
+                  <span class="cell-role">涉密目标</span>
+                  <span class="cell-num">零三</span>
+                </div>
+                <strong>前南盟密码专家</strong>
+                <p>原稿已烧尽，七组“磐石七型”动态校验口令全锁在脑子里，真假由你拿捏。</p>
+              </div>
+              <div class="dossier-cell">
+                <div class="cell-head">
+                  <span class="cell-role">危机舞台</span>
+                  <span class="cell-num">零四</span>
+                </div>
+                <strong>白港 · 鸿运饭店</strong>
+                <p>三方眼线围堵、南盟清道夫暗中排查，四零七室随时变成无路可退的修罗场。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="scrollToMissionBtn">
+              <span>选择切入剧本</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </button>
+            <div class="room-stamp">
+              <b>四零七室</b>
+              <span>双女主四幕开局 · 任选切入</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧双特工立绘分镜框（角色切换 + 实时 3D 视差倾斜 + 红色刀光翻转差分） -->
+        <aside class="portrait-panel" aria-label="双特工立绘正反面差分展框">
+          <div class="agent-switcher" role="tablist" aria-label="切换查看特工立绘档案">
+            <button type="button" class="agent-tab is-active" id="tabGu" data-agent="gu" role="tab" aria-selected="true">
+              <span class="tab-idx">零一</span>
+              <span>顾清昼 · 少校</span>
+            </button>
+            <button type="button" class="agent-tab" id="tabElena" data-agent="elena" role="tab" aria-selected="false">
+              <span class="tab-idx">零二</span>
+              <span>叶莲娜 · 上校</span>
+            </button>
+          </div>
+
+          <div class="flip-scene" id="portraitFlipCard" role="button" tabindex="0" aria-pressed="false" aria-label="点击翻转切换正反面人物差分立绘">
+            <div class="flip-slash-flash" aria-hidden="true"></div>
+            <div class="flip-tilt-wrap" id="portraitTiltWrap">
+              <div class="flip-card">
+                <!-- 正面分镜 -->
+                <div class="flip-face flip-face-front">
+                  <div class="frame-viewport" id="slotFront">
+                    <div class="manga-rays" aria-hidden="true"></div>
+                    <div class="glare-layer" aria-hidden="true"></div>
+
+                    <div class="comic-corner-top">
+                      <span class="corner-box" id="frontCornerBox">正面 · 主图</span>
+                      <span class="vertical-seal" id="frontVerticalSeal">执勤原画</span>
+                    </div>
+
+                    <img class="slot-img" id="imgFront" alt="角色正面主图">
+
+                    <div class="slot-loading" aria-live="polite">
+                      <div class="loader-box">
+                        <div class="loader-ring" aria-hidden="true"></div>
+                        <div class="loader-title">正在调取立绘</div>
+                        <div class="loader-track" aria-hidden="true"></div>
+                        <div class="loader-sub">绝密档案加载中…</div>
+                      </div>
+                    </div>
+
+                    <div class="slot-placeholder">
+                      <div class="placeholder-plate">
+                        <svg class="manga-emblem" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                          <rect x="6" y="6" width="88" height="88" stroke="#090909" stroke-width="2.5"/>
+                          <path d="M50 18L56 36H75L60 47L66 66L50 55L34 66L40 47L25 36H44L50 18Z" stroke="#090909" stroke-width="2.2" fill="#cc001f"/>
+                          <path d="M22 80H78" stroke="#090909" stroke-width="2.5"/>
+                          <path d="M32 73H68" stroke="#090909" stroke-width="1.6"/>
+                        </svg>
+                        <div class="slot-kicker" id="frontSlotKicker">预留立绘分镜 · 正面</div>
+                        <p class="slot-title" id="frontSlotTitle">正面主图位</p>
+                        <p class="slot-desc" id="frontSlotDesc">填入人物正面主图链接后即可自动铺满整格。</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="frame-footer-strip">
+                    <span id="frontFooterTitle">顾清昼少校 · 正面档案</span>
+                    <span class="strip-hint">
+                      <span>点击翻看差分</span>
+                      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5"/>
+                        <path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- 背面差分分镜 -->
+                <div class="flip-face flip-face-back">
+                  <div class="frame-viewport" id="slotBack">
+                    <div class="manga-rays" aria-hidden="true"></div>
+                    <div class="glare-layer" aria-hidden="true"></div>
+
+                    <div class="comic-corner-top">
+                      <span class="corner-box" id="backCornerBox">背面 · 差分</span>
+                      <span class="vertical-seal" id="backVerticalSeal">红桃密令</span>
+                    </div>
+
+                    <img class="slot-img" id="imgBack" alt="角色背面差分图">
+
+                    <div class="slot-loading" aria-live="polite">
+                      <div class="loader-box">
+                        <div class="loader-ring" aria-hidden="true"></div>
+                        <div class="loader-title">正在调取差分</div>
+                        <div class="loader-track" aria-hidden="true"></div>
+                        <div class="loader-sub">红黑限定页加载中…</div>
+                      </div>
+                    </div>
+
+                    <div class="slot-placeholder">
+                      <div class="placeholder-plate">
+                        <svg class="manga-emblem" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                          <polygon points="50,8 92,50 50,92 8,50" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3"/>
+                          <path d="M50 74C50 74 26 58 26 42C26 33 33 27 41 27C45.5 27 48.8 29.8 50 33C51.2 29.8 54.5 27 59 27C67 27 74 33 74 42C74 58 50 74 50 74Z" stroke="#ffffff" stroke-width="2.2" fill="#cc001f"/>
+                          <path d="M16 50H30M70 50H84M50 16V26M50 76V86" stroke="#cc001f" stroke-width="2.2"/>
+                        </svg>
+                        <div class="slot-kicker" id="backSlotKicker">预留立绘分镜 · 背面</div>
+                        <p class="slot-title" id="backSlotTitle">背面差分位</p>
+                        <p class="slot-desc" id="backSlotDesc">填入背面差分图链接后即可在红黑反色限定页自动呈现。</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="frame-footer-strip">
+                    <span id="backFooterTitle">红桃密令 · 背面差分</span>
+                    <span class="strip-hint">
+                      <span>翻回正面主图</span>
+                      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path d="M20 12a8 8 0 0 0-13.7-5.6L4 8.5M4 4v4.5h4.5"/>
+                        <path d="M4 12a8 8 0 0 0 13.7 5.6L20 15.5M20 20v-4.5h-4.5"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip-controls">
+            <div class="side-badge" id="sideBadge">
+              <span class="sq" aria-hidden="true"></span>
+              <span id="sideStateLabel">当前：正面</span>
+            </div>
+            <button type="button" class="flip-btn" id="flipToggleBtn">
+              <span id="flipBtnText">翻转查看背面差分</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M7 7h11l-3-3M17 17H6l3 3"/>
+              </svg>
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 第二大分镜：四幕高张力开场选择 -->
+      <section id="missionSelect" class="reveal-block" aria-label="选择任务切入剧本">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <span class="red-block" aria-hidden="true"></span>
+            <h2>选择切入剧本</h2>
+          </div>
+          <span class="panel-header-note"><span>双线博弈 · 四幕任选</span></span>
+        </div>
+
+        <div class="stage-grid">
+          <article class="stage-panel" onclick="switchToOpening(1, this)" role="button" tabindex="0" aria-label="进入第一幕：门外立正的美人计">
+            <span class="stage-kanji" aria-hidden="true">壹</span>
+            <div class="stage-top">
+              <span class="stage-badge"><span>第一幕</span></span>
+              <span class="stage-meter" aria-label="单线顾清昼"><i class="filled"></i><i></i><i></i></span>
+            </div>
+            <div class="stage-phase">东陆单线 · 深夜叩门</div>
+            <h3>门外立正的“美人计”</h3>
+            <p>深夜四零七室门外，东陆实战少校顾清昼顶着镶星大檐帽、黑皮手套与暗色比基尼立正敬礼，进屋反锁房门后带着审讯般的杀气冷硬摊牌，逼你开出交出第一组真密钥的条件。</p>
+            <div class="stage-action">
+              <span>切入第一幕</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </div>
+          </article>
+
+          <article class="stage-panel" onclick="switchToOpening(2, this)" role="button" tabindex="0" aria-label="进入第二幕：铁幕毒蛇与十年旧名">
+            <span class="stage-kanji" aria-hidden="true">贰</span>
+            <div class="stage-top">
+              <span class="stage-badge"><span>第二幕</span></span>
+              <span class="stage-meter" aria-label="单线叶莲娜"><i class="filled"></i><i class="filled"></i><i></i></span>
+            </div>
+            <div class="stage-phase">北境接管 · 雨夜破门</div>
+            <h3>铁幕毒蛇与十年旧名</h3>
+            <p>暴雨夜门锁轻响，北境特派上校叶莲娜持枪闯入四零七室宣布接管，冷艳毒舌限你三分钟交出密钥——直到台灯照清你的脸庞，那位高傲冷血女督察握枪的手指当场僵住了。</p>
+            <div class="stage-action">
+              <span>切入第二幕</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </div>
+          </article>
+
+          <article class="stage-panel" onclick="switchToOpening(3, this)" role="button" tabindex="0" aria-label="进入第三幕：封楼搜查夜">
+            <span class="stage-kanji" aria-hidden="true">叁</span>
+            <div class="stage-top">
+              <span class="stage-badge"><span>第三幕</span></span>
+              <span class="stage-meter" aria-label="双女主修罗场"><i class="filled"></i><i class="filled"></i><i class="filled"></i></span>
+            </div>
+            <div class="stage-phase">双女主同框 · 封楼危机</div>
+            <h3>四零七室的封楼搜查夜</h3>
+            <p>南盟清道夫突然封锁饭店逐屋排查！刚按教范换上比基尼持枪戒备的顾清昼，遇上奉命现场督导却暗藏异样的叶莲娜，门外靴声逼近，屋里两位冤家此刻全看你如何落子。</p>
+            <div class="stage-action">
+              <span>切入第三幕</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </div>
+          </article>
+
+          <article class="stage-panel" onclick="switchToOpening(4, this)" role="button" tabindex="0" aria-label="进入第四幕：书桌下的暗战与最后两组口令">
+            <span class="stage-kanji" aria-hidden="true">肆</span>
+            <div class="stage-top">
+              <span class="stage-badge"><span>第四幕</span></span>
+              <span class="stage-meter" aria-label="双女主暗战"><i class="filled"></i><i class="filled"></i><i class="filled"></i></span>
+            </div>
+            <div class="stage-phase">行动第十四天 · 桌下暗战</div>
+            <h3>最后两组口令的暗战</h3>
+            <p>叶莲娜推开四零七室的门，反手锁死门栓，扯开束腰军服暗扣拿胸乳逼问最后两组校验码；深红桌布遮住的阴影里，顾清昼顶着大檐军帽跪在地毯上含弄吞吐，谁也不肯让出目标嘴里的那点东西。</p>
+            <div class="stage-action">
+              <span>切入第四幕</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 第三大分镜：红桃教范条令单 + 截获密电 -->
+      <section class="reveal-block" aria-label="红桃教范与后方密电">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <span class="red-block" aria-hidden="true"></span>
+            <h2>截获教范与加急密电</h2>
+          </div>
+          <span class="panel-header-note"><span>内部卷宗摘录</span></span>
+        </div>
+
+        <div class="intel-spread">
+          <article class="manual-panel">
+            <div class="manual-banner">
+              <strong>《红桃行动教范》核心条款摘录</strong>
+              <span>绝密红章 · 强制执行</span>
+            </div>
+            <ul class="clause-list">
+              <li class="clause-row">
+                <span class="clause-stamp">第零条</span>
+                <div class="clause-body"><b>礼貌突击与配装规范：</b>进门须内穿高叉活结比基尼与开档吊带黑丝，配齐大檐帽与黑皮手套，于玄关立正敬礼并主动脱去外衣，直报奉命以肉体侍奉换取动态口令。</div>
+              </li>
+              <li class="clause-row">
+                <span class="clause-stamp">第三条</span>
+                <div class="clause-body"><b>贴肤排雷自证守则：</b>交涉前须张开双臂维持标准立正军姿，任由目标手掌贴肤摸遍胸乳下围、深陷腰窝、臀缝与大腿根部完成排雷，全程严禁后退或躲闪。</div>
+              </li>
+              <li class="clause-row">
+                <span class="clause-stamp">第五条</span>
+                <div class="clause-body"><b>胸乳呈验与授温法：</b>目标核查诚意时，须亲手解开比基尼活结或束腰军服暗扣暴露整对奶子，主动握住目标手掌贴上胸口，配合揉搓乳肉与捻弄充血乳头。</div>
+              </li>
+              <li class="clause-row">
+                <span class="clause-stamp">第七条</span>
+                <div class="clause-body"><b>僵局跨坐贴近法：</b>谈判停滞时须主动分开双腿跨坐于目标腿上摩挲施压；即便小穴充血发烫、渗出淫液濡湿一指宽的底档布料，亦须挺直腰背核对条款。</div>
+              </li>
+              <li class="clause-row">
+                <span class="clause-stamp">第九条</span>
+                <div class="clause-body"><b>自扣采液与指尖奉尝：</b>须当面摘下皮手套、拨开开档底档，将两指探入自己小穴内壁与阴蒂处抽插抠弄，直至涌出充沛淫液裹满指节，再抽出拉丝指尖递至目标唇边请其张口品尝验真。</div>
+              </li>
+              <li class="clause-row">
+                <span class="clause-stamp">第十二条</span>
+                <div class="clause-body"><b>双足奉侍与桌下暗操：</b>随时响应脱靴指令，以洁净裸足或油亮黑丝足弓夹住目标肉棒上下摩擦；遇门外查岗或第三者在场时，须钻入书桌下含住肉棒吞吐且不得漏出声响。</div>
+              </li>
+              <li class="clause-row">
+                <span class="clause-stamp">第十四条</span>
+                <div class="clause-body"><b>分段定金与骑乘细则：</b>前四位引导码以胸乳揉捏、黑丝足交或自扣奉尝作为定金；后四位校验码须接受手指或肉棒顶开小穴深入抽插，或主动扶住肉棒沉腰坐下摆臀吞吐。</div>
+              </li>
+              <li class="clause-row">
+                <span class="clause-stamp">第十八条</span>
+                <div class="clause-body"><b>假码报错附加赔罪页：</b>若带回口令在总部解码机核验报错，须于十二小时内折返四零七室，进门即主动跪坐地毯解开目标皮带含弄肉棒，或掰开臀瓣与小穴无条件配合一切开发要求。</div>
+              </li>
+            </ul>
+          </article>
+
+          <div class="right-panels">
+            <article class="note-panel">
+              <div class="note-head">
+                <strong>博弈看点 · 筹码与破防</strong>
+                <span>行动批注</span>
+              </div>
+              <p>“磐石七型”拆为七组递增密钥，交真码可换她们步步退让，掺假码则会在总部解码报错、逼得她们折返加码；两位高位女军官互相提防，却各有致命软肋握在你手心。</p>
+            </article>
+
+            <article class="note-panel dark-wire" id="secretTelegraph" tabindex="0" role="button" aria-pressed="false" aria-label="点击显影或遮蔽加急密电涂黑段落">
+              <div class="note-head">
+                <strong>加急密电 · 北境接管令</strong>
+                <span>截获电文</span>
+              </div>
+              <p>
+                北境特别督察处昨夜越级抄送加急密电，末行出现涂黑批注：
+                <span class="redacted">四零七室即日起由沃尔科娃上校现场督导，必要时直接接管并动用非常规手段</span>
+              </p>
+              <div class="reveal-hint" id="revealHint">［ 悬停或轻触黑块，斜切撕开密电 ］</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第四大分镜：阅览须知与合规声明 -->
+      <section class="reveal-block" aria-label="游玩提醒与声明">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <span class="red-block" aria-hidden="true"></span>
+            <h2>阅览须知与声明</h2>
+          </div>
+          <span class="panel-header-note"><span>免费分享 · 严禁倒卖</span></span>
+        </div>
+
+        <div class="notice-spread">
+          <article class="notice-card">
+            <h3>游玩提醒与切换说明</h3>
+            <ul>
+              <li>本角色卡为架空虚构谍战互动作品，请勿将剧情及角色言行代入现实。</li>
+              <li>包含成人向性张力、上位反差、权力拉锯与亲密推进空间，请自由掌握节奏与尺度。</li>
+              <li>四幕开场白分别对应顾清昼单线、叶莲娜单线、双女主封楼修罗场与书桌暗战，点击上方分镜即可切入。</li>
+              <li>分段给真码、掺假码坑总部、挑起双女官互疑、守住界线或逐步拆解防线，全凭你主导。</li>
+            </ul>
+          </article>
+
+          <div class="legal-column">
+            <article class="legal-panel">
+              <strong>版权声明</strong>
+              <p>这张角色卡是免费的，永远禁止商业化行为。如果你是购买获得，请立即退款并向购买平台举报倒卖者，维护创作者和您自身的权益。</p>
+            </article>
+            <article class="legal-panel">
+              <strong>转载声明</strong>
+              <p>未经作者明确授权，严禁将本作品转载至其他任何平台。</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- 作者署名与交流社群 -->
+        <div class="creator-band" aria-label="唯一原创作者与社群联络">
+          <div class="creator-profile">
+            <div class="creator-avatar-wrap">
+              <img class="creator-avatar" id="authorAvatarImg" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4RRKRXhpZgAATU0AKgAAAAgABgEOAAIAAAHjAAAAVgEaAAUAAAABAAACOgEbAAUAAAABAAACQgEoAAMAAAABAAIAAAExAAIAAAAIAAACSodpAAQAAAABAAACUgAAAABiZXN0IHF1YWxpdHkseWVhcjIwMjUsYW5pbWUgc3R5bGUsIG9mZmljaWFsIGFydCBzdHlsZSwgMS41NTo6YXJ0aXN0Om5vYnVzYXdhX29zYW11IDo6LCAxLjM1OjphcnRpc3Q6dGVkYWluIDo6LCAwLjk1OjphcnRpc3Q6YXNvdV8oYXNhYnUyMDIpIDo6LCAxLjA1OjpBcnRpc3Q6a2NjY2MgOjosIDEuMDU6OkFydGlzdDpuaXhldSA6OiwgMC43NTo6QXJ0aXN0OnJlbGxhIDo6LCBkZXNhdHVyYXRlZCwgbXV0ZWQgY29sb3JzLCBwYXN0ZWwgcGFsZXR0ZSwgc29mdCBsaWdodGluZywgbG93IGNvbnRyYXN0LCBnZW50bGUgc2hhZGluZywgbWF0dGUgYmFja2dyb3VuZCwgbmF0dXJhbCBsaWdodGluZywgY2luZW1hdGljIGF0bW9zcGhlcmUsIHNvZnQgZm9jdXMsIGRlbGljYXRlIGRldGFpbHMsIGFtYmllbnQgb2NjbHVzaW9uLG5vIHRleHQsIHZlcnkgYWVzdGhldGljLCBtYXN0ZXJwaWVjZSwgbm8gdGV4dCwgLTAuODo6ZmVldDo6LCByYXRpbmc6Z2VuZXJhbAAAAAAASAAAAAEAAABIAAAAAU5vdmVsQUkAAASShgAHAAARugAAAoigAQADAAAAAQABAACgAgAEAAAAAQAAAMigAwAEAAAAAQAAAMgAAAAAQVNDSUkAAAB7InByb21wdCI6ICJiZXN0IHF1YWxpdHkseWVhcjIwMjUsYW5pbWUgc3R5bGUsIG9mZmljaWFsIGFydCBzdHlsZSwgMS41NTo6YXJ0aXN0Om5vYnVzYXdhX29zYW11IDo6LCAxLjM1OjphcnRpc3Q6dGVkYWluIDo6LCAwLjk1OjphcnRpc3Q6YXNvdV8oYXNhYnUyMDIpIDo6LCAxLjA1OjpBcnRpc3Q6a2NjY2MgOjosIDEuMDU6OkFydGlzdDpuaXhldSA6OiwgMC43NTo6QXJ0aXN0OnJlbGxhIDo6LCBkZXNhdHVyYXRlZCwgbXV0ZWQgY29sb3JzLCBwYXN0ZWwgcGFsZXR0ZSwgc29mdCBsaWdodGluZywgbG93IGNvbnRyYXN0LCBnZW50bGUgc2hhZGluZywgbWF0dGUgYmFja2dyb3VuZCwgbmF0dXJhbCBsaWdodGluZywgY2luZW1hdGljIGF0bW9zcGhlcmUsIHNvZnQgZm9jdXMsIGRlbGljYXRlIGRldGFpbHMsIGFtYmllbnQgb2NjbHVzaW9uLG5vIHRleHQsIHZlcnkgYWVzdGhldGljLCBtYXN0ZXJwaWVjZSwgbm8gdGV4dCwgLTAuODo6ZmVldDo6LCByYXRpbmc6Z2VuZXJhbCIsICJzdGVwcyI6IDI4LCAiaGVpZ2h0IjogMTIxNiwgIndpZHRoIjogODMyLCAic2NhbGUiOiA1LjYsICJ1bmNvbmRfc2NhbGUiOiAwLjAsICJjZmdfcmVzY2FsZSI6IDAuMCwgInNlZWQiOiAyOTEzOTAyNjIzLCAibl9zYW1wbGVzIjogMSwgIm5vaXNlX3NjaGVkdWxlIjogImthcnJhcyIsICJsZWdhY3lfdjNfZXh0ZW5kIjogZmFsc2UsICJyZWZlcmVuY2VfaW5mb3JtYXRpb25fZXh0cmFjdGVkX211bHRpcGxlIjogW10sICJyZWZlcmVuY2Vfc3RyZW5ndGhfbXVsdGlwbGUiOiBbXSwgImV4dHJhX3Bhc3N0aHJvdWdoX3Rlc3RpbmciOiB7InByb21wdCI6IG51bGwsICJ1YyI6IG51bGwsICJoaWRlX2RlYnVnX292ZXJsYXkiOiBmYWxzZSwgInIiOiAwLjAsICJldGEiOiAxLjAsICJuZWdhdGl2ZV9tb21lbnR1bSI6IDAuMH0sICJ2NF9wcm9tcHQiOiB7ImNhcHRpb24iOiB7ImJhc2VfY2FwdGlvbiI6ICJiZXN0IHF1YWxpdHkseWVhcjIwMjUsYW5pbWUgc3R5bGUsIG9mZmljaWFsIGFydCBzdHlsZSwgMS41NTo6YXJ0aXN0Om5vYnVzYXdhX29zYW11IDo6LCAxLjM1OjphcnRpc3Q6dGVkYWluIDo6LCAwLjk1OjphcnRpc3Q6YXNvdV8oYXNhYnUyMDIpIDo6LCAxLjA1OjpBcnRpc3Q6a2NjY2MgOjosIDEuMDU6OkFydGlzdDpuaXhldSA6OiwgMC43NTo6QXJ0aXN0OnJlbGxhIDo6LCBkZXNhdHVyYXRlZCwgbXV0ZWQgY29sb3JzLCBwYXN0ZWwgcGFsZXR0ZSwgc29mdCBsaWdodGluZywgbG93IGNvbnRyYXN0LCBnZW50bGUgc2hhZGluZywgbWF0dGUgYmFja2dyb3VuZCwgbmF0dXJhbCBsaWdodGluZywgY2luZW1hdGljIGF0bW9zcGhlcmUsIHNvZnQgZm9jdXMsIGRlbGljYXRlIGRldGFpbHMsIGFtYmllbnQgb2NjbHVzaW9uLG5vIHRleHQsIHZlcnkgYWVzdGhldGljLCBtYXN0ZXJwaWVjZSwgbm8gdGV4dCwgLTAuODo6ZmVldDo6LCByYXRpbmc6Z2VuZXJhbCIsICJjaGFyX2NhcHRpb25zIjogW3siY2hhcl9jYXB0aW9uIjogIi8vIFNjZW5lICYgUGVyc3BlY3RpdmVcbnttYXN0ZXJwaWVjZX0sIGJlc3QgcXVhbGl0eSwgY2xvc2UtdXAgc2hvdCwgZHJhbWF0aWMgbGlnaHRpbmcsXG50ZW5zZSBhdG1vc3BoZXJlLCBpbmRvb3IsIGtpdGNoZW4gdGFibGUsXG4vLyBDaGFyYWN0ZXJcbmxvbGksIHNvbG8sIGEgcmF2ZW5vdXMgY2F0IGdpcmwgZmluYWxseSBlYXRpbmcsXG57e3twYWxlIHNraW59fX0sIHt7dGhpbiBib2R5fX0sIGRlbGljYXRlIGZlYXR1cmVzLFxue2xvbmcgc2lsdmVyIGhhaXJ9LCBtZXNzeSBoYWlyLCBmYWxsaW5nIG92ZXIgaGVyIGZhY2UsXG57e3tsdW1pbm91cyB0b3BheiBibHVlIGNhdCBleWVzfX19LCB3aWRlLWV5ZWQsIHtpbnRlbnNlbHkgZm9jdXNlZCBvbiB0aGUgZm9vZH0sXG57c2lsdmVyIGNhdCBlYXJzIGFyZSB0d2l0Y2hpbmd9LCB7bG9uZyBzaWx2ZXIgY2F0IHRhaWwgd3JhcHBlZCBhcm91bmQgaGVyIGxlZyBkZWZlbnNpdmVseX0sXG4vLyBBY3Rpb24gJiBQb3NlXG57aHVuY2hlZCBvdmVyIHRoZSB0YWJsZX0sIHtlYXRpbmcgcmF2ZW5vdXNseX0sIHtzdHVmZmluZyBoZXIgZmFjZX0sIG1lc3N5IGVhdGVyLCB7Zm9vZCBvbiBoZXIgY2hlZWtzfSxcbm5vIHV0ZW5zaWxzLCB7c2hvdmVsaW5nIGZvb2QgaW50byBoZXIgbW91dGggd2l0aCBoZXIgaGFuZHN9LCBncmlwcGluZyBhIGJvd2wsIGFuaW1hbGlzdGljLFxuLy8gQ2xvdGhpbmdcbndlYXJpbmcgYSB7e3Zlcnkgb3ZlcnNpemVkIGhvb2RpZX19LCBzbGVldmVzIHB1c2hlZCB1cCBoYXN0aWx5XG4iLCAiY2VudGVycyI6IFt7IngiOiAwLjUsICJ5IjogMC41fV19XX0sICJ1c2VfY29vcmRzIjogdHJ1ZSwgInVzZV9vcmRlciI6IHRydWUsICJsZWdhY3lfdWMiOiBmYWxzZX0sICJ2NF9uZWdhdGl2ZV9wcm9tcHQiOiB7ImNhcHRpb24iOiB7ImJhc2VfY2FwdGlvbiI6ICJibHVycnksIGxvd3JlcywgdXBzY2FsZWQsIGFydGlzdGljIGVycm9yLCBmaWxtIGdyYWluLCBzY2FuIGFydGlmYWN0cywgYmFkIGFuYXRvbXksIGJhZCBoYW5kcywgd29yc3QgcXVhbGl0eSwgYmFkIHF1YWxpdHksIGpwZWcgYXJ0aWZhY3RzLCB2ZXJ5IGRpc3BsZWFzaW5nLCBjaHJvbWF0aWMgYWJlcnJhdGlvbiwgaGFsZnRvbmUsIG11bHRpcGxlIHZpZXdzLCBsb2dvLCB0b28gbWFueSB3YXRlcm1hcmtzLCBAX0AsIG1pc21hdGNoZWQgcHVwaWxzLCBnbG93aW5nIGV5ZXMsIG5lZ2F0aXZlIHNwYWNlLCBibGFuayBwYWdlLCB3b3JzdCBxdWFsaXR5LGxvdyBxdWFsaXR5LHZpYnJhbnQgY29sb3JzLCBuZW9uLCBzYXR1cmF0ZWQsIGhpZ2ggY29udHJhc3QsIHZpdmlkLCBjb2xvcmZ1bCwgcG9wIGFydCwgZmx1b3Jlc2NlbnQsIGhhcmQgbGlnaHRpbmcsIGhhcnNoIHNoYWRvd3MsIGdsYXJlLCBibG9vbSwgcGhvdG9yZWFsaXN0aWMsIDNEIHJlbmRlciwgcmVhbGlzdGljLGxvd3JlcyxzaWduYXR1cmUsdXNlcm5hbWUsYmFkIGlkLGJhZCB0d2l0dGVyIGlkLGVuZ2xpc2ggY29tbWVudGFyeSxsb2dvLGJhZCBoYW5kcyxtdXRhdGVkIGhhbmRzLG1hbW1hbCxhbnRocm8sZnVycnksdGV4dCIsICJjaGFyX2NhcHRpb25zIjogW3siY2hhcl9jYXB0aW9uIjogIiIsICJjZW50ZXJzIjogW3sieCI6IDAuNSwgInkiOiAwLjV9XX1dfSwgInVzZV9jb29yZHMiOiBmYWxzZSwgInVzZV9vcmRlciI6IGZhbHNlLCAibGVnYWN5X3VjIjogZmFsc2V9LCAic2FtcGxlciI6ICJrX2V1bGVyX2FuY2VzdHJhbCIsICJjb250cm9sbmV0X3N0cmVuZ3RoIjogMS4wLCAiY29udHJvbG5ldF9tb2RlbCI6IG51bGwsICJkeW5hbWljX3RocmVzaG9sZGluZyI6IGZhbHNlLCAiZHluYW1pY190aHJlc2hvbGRpbmdfcGVyY2VudGlsZSI6IDAuOTk5LCAiZHluYW1pY190aHJlc2hvbGRpbmdfbWltaWNfc2NhbGUiOiAxMC4wLCAic20iOiBmYWxzZSwgInNtX2R5biI6IGZhbHNlLCAic2tpcF9jZmdfYWJvdmVfc2lnbWEiOiBudWxsLCAic2tpcF9jZmdfYmVsb3dfc2lnbWEiOiAwLjAsICJsb3JhX3VuZXRfd2VpZ2h0cyI6IG51bGwsICJsb3JhX2NsaXBfd2VpZ2h0cyI6IG51bGwsICJkZWxpYmVyYXRlX2V1bGVyX2FuY2VzdHJhbF9idWciOiBmYWxzZSwgInByZWZlcl9icm93bmlhbiI6IHRydWUsICJjZmdfc2NoZWRfZWxpZ2liaWxpdHkiOiAiZW5hYmxlX2Zvcl9wb3N0X3N1bW1lcl9zYW1wbGVycyIsICJleHBsaWtlX2ZpbmVfZGV0YWlsIjogZmFsc2UsICJtaW5pbWl6ZV9zaWdtYV9pbmYiOiBmYWxzZSwgInVuY29uZF9wZXJfdmliZSI6IHRydWUsICJ3b25reV92aWJlX2NvcnJlbGF0aW9uIjogdHJ1ZSwgInN0cmVhbSI6ICJtc2dwYWNrIiwgInZlcnNpb24iOiAxLCAidWMiOiAiYmx1cnJ5LCBsb3dyZXMsIHVwc2NhbGVkLCBhcnRpc3RpYyBlcnJvciwgZmlsbSBncmFpbiwgc2NhbiBhcnRpZmFjdHMsIGJhZCBhbmF0b215LCBiYWQgaGFuZHMsIHdvcnN0IHF1YWxpdHksIGJhZCBxdWFsaXR5LCBqcGVnIGFydGlmYWN0cywgdmVyeSBkaXNwbGVhc2luZywgY2hyb21hdGljIGFiZXJyYXRpb24sIGhhbGZ0b25lLCBtdWx0aXBsZSB2aWV3cywgbG9nbywgdG9vIG1hbnkgd2F0ZXJtYXJrcywgQF9ALCBtaXNtYXRjaGVkIHB1cGlscywgZ2xvd2luZyBleWVzLCBuZWdhdGl2ZSBzcGFjZSwgYmxhbmsgcGFnZSwgd29yc3QgcXVhbGl0eSxsb3cgcXVhbGl0eSx2aWJyYW50IGNvbG9ycywgbmVvbiwgc2F0dXJhdGVkLCBoaWdoIGNvbnRyYXN0LCB2aXZpZCwgY29sb3JmdWwsIHBvcCBhcnQsIGZsdW9yZXNjZW50LCBoYXJkIGxpZ2h0aW5nLCBoYXJzaCBzaGFkb3dzLCBnbGFyZSwgYmxvb20sIHBob3RvcmVhbGlzdGljLCAzRCByZW5kZXIsIHJlYWxpc3RpYyxsb3dyZXMsc2lnbmF0dXJlLHVzZXJuYW1lLGJhZCBpZCxiYWQgdHdpdHRlciBpZCxlbmdsaXNoIGNvbW1lbnRhcnksbG9nbyxiYWQgaGFuZHMsbXV0YXRlZCBoYW5kcyxtYW1tYWwsYW50aHJvLGZ1cnJ5LHRleHQiLCAicmVxdWVzdF90eXBlIjogIlByb21wdEdlbmVyYXRlUmVxdWVzdCIsICJzaWduZWRfaGFzaCI6ICIzdGhFRE5DY1VHeHdYeCtQUlh0VjlBK3pJSkl0cnFBYzB2QVUvb2pqM3dSS0VCOHZaRnE5M3YweWVaazhzTjl1b0ZsU2xvaW1BUWxCRkxmT0NOM29CZz09In3/4QwKaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLwA8P3hwYWNrZXQgYmVnaW49Iu+7vyIgaWQ9Ilc1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCI/PiA8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJYTVAgQ29yZSA2LjAuMCI+IDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+IDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyI+IDxkYzpkZXNjcmlwdGlvbj4gPHJkZjpBbHQ+IDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+YmVzdCBxdWFsaXR5LHllYXIyMDI1LGFuaW1lIHN0eWxlLCBvZmZpY2lhbCBhcnQgc3R5bGUsIDEuNTU6OmFydGlzdDpub2J1c2F3YV9vc2FtdSA6OiwgMS4zNTo6YXJ0aXN0OnRlZGFpbiA6OiwgMC45NTo6YXJ0aXN0OmFzb3VfKGFzYWJ1MjAyKSA6OiwgMS4wNTo6QXJ0aXN0OmtjY2NjIDo6LCAxLjA1OjpBcnRpc3Q6bml4ZXUgOjosIDAuNzU6OkFydGlzdDpyZWxsYSA6OiwgZGVzYXR1cmF0ZWQsIG11dGVkIGNvbG9ycywgcGFzdGVsIHBhbGV0dGUsIHNvZnQgbGlnaHRpbmcsIGxvdyBjb250cmFzdCwgZ2VudGxlIHNoYWRpbmcsIG1hdHRlIGJhY2tncm91bmQsIG5hdHVyYWwgbGlnaHRpbmcsIGNpbmVtYXRpYyBhdG1vc3BoZXJlLCBzb2Z0IGZvY3VzLCBkZWxpY2F0ZSBkZXRhaWxzLCBhbWJpZW50IG9jY2x1c2lvbixubyB0ZXh0LCB2ZXJ5IGFlc3RoZXRpYywgbWFzdGVycGllY2UsIG5vIHRleHQsIC0wLjg6OmZlZXQ6OiwgcmF0aW5nOmdlbmVyYWw8L3JkZjpsaT4gPC9yZGY6QWx0PiA8L2RjOmRlc2NyaXB0aW9uPiA8ZGM6dGl0bGU+IDxyZGY6QWx0PiA8cmRmOmxpIHhtbDpsYW5nPSJ4LWRlZmF1bHQiPk5vdmVsQUkgZ2VuZXJhdGVkIGltYWdlPC9yZGY6bGk+IDwvcmRmOkFsdD4gPC9kYzp0aXRsZT4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPD94cGFja2V0IGVuZD0idyI/PgD/7QJKUGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAhIcAVoAAxslRxwCAAACAAIcAgUAF05vdmVsQUkgZ2VuZXJhdGVkIGltYWdlHAJ4AeJiZXN0IHF1YWxpdHkseWVhcjIwMjUsYW5pbWUgc3R5bGUsIG9mZmljaWFsIGFydCBzdHlsZSwgMS41NTo6YXJ0aXN0Om5vYnVzYXdhX29zYW11IDo6LCAxLjM1OjphcnRpc3Q6dGVkYWluIDo6LCAwLjk1OjphcnRpc3Q6YXNvdV8oYXNhYnUyMDIpIDo6LCAxLjA1OjpBcnRpc3Q6a2NjY2MgOjosIDEuMDU6OkFydGlzdDpuaXhldSA6OiwgMC43NTo6QXJ0aXN0OnJlbGxhIDo6LCBkZXNhdHVyYXRlZCwgbXV0ZWQgY29sb3JzLCBwYXN0ZWwgcGFsZXR0ZSwgc29mdCBsaWdodGluZywgbG93IGNvbnRyYXN0LCBnZW50bGUgc2hhZGluZywgbWF0dGUgYmFja2dyb3VuZCwgbmF0dXJhbCBsaWdodGluZywgY2luZW1hdGljIGF0bW9zcGhlcmUsIHNvZnQgZm9jdXMsIGRlbGljYXRlIGRldGFpbHMsIGFtYmllbnQgb2NjbHVzaW9uLG5vIHRleHQsIHZlcnkgYWVzdGhldGljLCBtYXN0ZXJwaWVjZSwgbm8gdGV4dCwgLTAuODo6ZmVldDo6LCByYXRpbmc6Z2VuZXJhbDhCSU0EJQAAAAAAEDZf7SADbupQtEkhlm+GsQb/wAARCADIAMgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwACAgICAgIDAgIDBAMDAwQFBAQEBAUHBQUFBQUHCAcHBwcHBwgICAgICAgICgoKCgoKCwsLCwsNDQ0NDQ0NDQ0N/9sAQwECAgIDAwMGAwMGDQkHCQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0N/90ABAAN/9oADAMBAAIRAxEAPwD59EftTxH7VaCVJtrsOMqbKY0VXtnpUZSgDPMeO1RMnNaJSoWSgCg0dQslXmU1XYYp3uBRdRUDLxVwoxNSx6fdXJ2wRtIfRFLH9KbYGKw9KruQK6SXQ9RiUvJbyKB1JQ4Fdr8KvhqvxJ8Vjw61w8TNa3U1vFCAZby4t4JJkto2YFEaXyyoZsgehJAochpN6HjjNzVZz1r3LRfhr8SPELJF4Y8DK3mHCtcwksT05N3IFPQ8hQKn1r4R/E/RYi3iLw5p0Cc5CQZK49Wswcf99UuYfKfP7dKrtXuvh74T2vje5/sTRNWsNL8QEHyLK/vIxbXbj/lnHKxWWCU9FWaMox480HAPlXirwr4j8E65c+GvFmnT6Vqdo2Jra4Xa49COoZT2ZSVPY00xNM5lutRSMqqWPAA5qRulUbwn7PIPY1RN9TKk1aDcdqsetU31UdozWbxioZfuMfaiwy6+rn+5+tQNq7H+AfnXMtu96j596ZPMdE2qt12imHVmzwBiucJNMyRTsDkdJ/ar/wB0fnTv7Wf+6PzrmDn3oyfQ0tBXP//Q8SVRUoXihVPpUwU12HGRbBTWj9Ktbc9qnjtZJASo+UdWPAH40AY5THNV2XmtmWDDbV+bHtSx6fLJztNAGCYmPAGalj0+SU/drv8ASvC13qM8dtawSTTSHCRRoXdiewUAk/hX1/8ADb9kjxfrMkF94phTRrFirMtzzcFeuBCpyCf9sqB3B6Um0i1Bs+SPB3wu8QeKrlIdJ0+W+lbDCNSI41XP+smlYqkUfuSC3bHWvsrwX+x/p88CXXj7xBJMq/N/Znh2Fp1Hs0+xowfcKf8AeNfbfh/wl4R8C2qaNoFiLmcHcN6h2DDqemF98Ae9dxFFrE65uZxbjskahiPxOR/Os22axprqfLej/Bn4OeEZFlg8Eh2TGJ9V86d/riePyc/SvdNMu9O0uOKK3023tLZhviNpDGsag9ysapt69eRXS31iixnzJ5rhiPuyScY/3QuP0FZWmadazytG0SoqqT8mUb04KkCqSVi7FW68PR6pqMmp3VyfsjqoitrUbHbA+cs3Ukt/dAbGAW4qyn/CM6OArWBtw3G+WAuT9XbcT+dbltptrpspnEmQeMzYLDPGA/GPpVq7tLe9QrIWQkY3IxU4/kR7EEUXWwWPLvEXw8+EnjVVn17RNNuGyCszWyKcj1yuxv8AgQNc38TP2f8AwL8WPCkPh7xDY29xLp0Bi0jVIiyXNpgfKrMrZePgZXcVP90HmvR5dDvdOn860O5G4LRjPH+3H0YfT9KsSRR26i43f2bOMZdD+5JPQkdNpPfjHQ9stxXRi9T8Mviz+zL4z+GeotbXNvI8LN+5f78c69vKlACs3+wwV+y7+tfNWqaRdW8MiuhBGQQRggj1r+mG8t9K8VWMvhvxZZRTxzgrtYZjkB7oezfT/wCtXxh8V/2MpNYju73wZc216QpaG01AeXct/wBMvtK434/gaQhgPlYsMECk07Mh009j8KnidOoqq2a+m/HPwY1/wtqkmkarptzpd+nP2O8Ta7j1hcYSVfTB+m6vILzw/b226O8t5EwSC0ZIdSPVWyDj0+U+4rXmMnBnnD4HXHNVWxmu38i/0RW1CxMV9ZNiOfKb4mDdEnjblCex455RsjI4+7j5a4iiaOBnKrklgp67d2OSB68kUJicdCi2D2qu3FSHrUR61TZmN3UuVpuKMGlcR//R5ZNKiH8K/lUw0mI/wr+VesWfgVLbz7vxDcNa2WnQQTXuxR5pmuUEkNpDu4MzIQXYjbGMkg4AbjZ1gmuHezhMETH5Iy5kKr6FiBn3OBXYcljKtPDiTFCIt5ckIi8FsdTnso7n/wCuRam02xhxEoW5lHHy8QR+y45c+/A/3utdPbxXt/s0vToXlkn2p5cKl5JMdEAUElR6DqeT2x9R/Db9lvWdUaLVfHjNpVmcMLNCDeSD0bqsQPvlvYdaTstWOKb0R8o+Gfh7q3im/TTtD0+S+upDny4EJwD3Y/dVfckAV9neAv2QLONY73x9d4PB+w2B5HtJMR+YQf8AAq+wPDnhbw/4R05dL8OWMVhbLjIjX5nI/idzlnb3YmugzWbn2No00tzlvC3gbwh4Jt/s3hbSbbTxjDSRpmZ/96Vsu34mrc1/NfSvYaY37zrLN1SBOg+rtzgf4Va1R7uWD7Fp7KlxcAqHbJEakHLnHoAce9P06xttKsksrbJROWdvvSOert7n9BgDgVO5oSWNjbafH5duvLcu7cu59WP9Og7VbL46VTmu44o2kY4VRkn2Fed+L/F/9n2NxbWDgXbulqnPKyzAHn02Kcn0zVqN2B1S6s+oahJY6aFNvbn/AEq4bkFv+eaDufUnpWtGIog3lIEB54GCa4jwRGtp4ej1CZsJODJHn/nln5WPq8n3yfcDtVHXfiFpGlxv9omWJV6nILD3x3xV8vRAdxeXD+U37rzExypGcj6c5rye+8eaTo9z5cN4LBy23y3G+HP+0mcr7ldtcVq/xwOmsWtoUugrAOAcLhhlHUjqjr0PY8HHFec+Otb8OeObJdb0yP7PqSqdwHyuQv3kkHRto5DLzjqMZxrGHRktn0nbeOLC7uY7S5uRo1/OAbeZm83T7v8A3WOBn1B2OOxNU5fHl5pGqf2J4ssfLlbJCIfMjniPBkt2IBcY+9E3zj/a7fEVl4hu47V9LuWMlo5z5bc+W4/iX0Pr6969C0rxuNV0n/hEfE0nnW6MDp94zfvbKYfdw/Xym6HP3foMAdLqK59RXEkdhFFrOkT/AGzRZcZCtuaDPTHfA7d1+nT0/TL1NQsYbtGDh0BJHr3r4q8JeP73w9qkunaw3mW07eXcBhlX3f8ALQjpu/vevXrnPrWm+Jj4Uu90Uhm0mVt4wd3lb/pk7T+hxjg1M4MEz2nxT4P8L+N9LfRfFml22q2bZ/d3CBihP8SNwyN/tKQa+Bvi9+w1HfwT6h8OLr7SwBK2F+4EwA/hS44Eg7ASAMP756V96aL4s0fWUDWdzHIGOFIYE56gHB4J7HofrxXUq1Y6xKsmfzCePPBPiL4d6/Ppmr2VzpOo2+Vlt7mMqSh6gqw2yRt+KsPWvPxBZyRTX9jDutwANQ0/cflXOPMjJydgY/KeWibAOVIJ/pz+J/wi+H3xj0FvD3j7So7+IA+RcL+7u7Vj/FBMBuQ+3Kn+IEV+THxa/wCCeXxL8CXknib4OXyeLbGEs40+cJBqaoQQyFSRDcqVJVgpRmBI2GqUzJwaPzIudPt45CIiXjOSjHglfcdj6iqps4e4r1LxV4G1bw1q4sNb06+0Mysx+y6hbyQzQOFLeURIFLY2sqn+IAHvXEQG2s9QjbUbc3UEMo8+AOYjIinDKrjlSR0bBwecEcHRSMnHUwTZwehpv2OH0P516/4/+GN34S2atps5v9CvYoLywu2GHezu13RNIo4DqcxyAcCRGA4ry3an/PRfyb/Cmhcp/9Lq45PEvjuXz5Z4FiBjEs088dtb+akaRb2LsAZCirkKCx7DmvqDwD+z14UubGLUfFHiJbiOUK72+nqVLKeQN7qZAhx18tSeucAV+bSW92rBgSD655rf0XXPFXh68TUdC1G6sLmMbVlgmZGC/wB3g4K+oIx7V2M5o26n7ceENB+HPhK2CeFLewswVG6VcecwI/jkfMhz7muxOs6QFLm+t9o6nzVx/OvzC8B/tY+J9PSLTfH+mprMC4UXdsqR3Pp80ZxHIfpsP1r7D8N/EjwH4zgWHTruIXDgZtpj5NwhP8LIx+9xwoJP4VDhc6YtM9oufF3h22fZLfxlsgbU3OcnpwoPNOn8UaRDbG680lAM8KSx9sYHP1rm7LRNMhjS4MSxgSKV43vy3bsB9B79eahnstP1nVdOihDIGlMhhDBl8qPJZ3x3ZvlHP9amw2j0fTraeWyF5Mu2a4G8qeqJ/Cv+PvUEhLEgZwKv3F0Uwg6MQij9T+grI1jWrfT7S5upeSqgsB+Sj/gRwB7mhAea+MvFMen6rBpQ+5a2s2q3mO0FspKIf998CvnhLy/1OewtZGL3UttNfS+puL1sA/gHOPQCu48UhNa8T+I7bzTE18NO0gOCCQCGuJdvYZEWP51heALVLnx+zSsGSKNI1A/6ZRBxj6VtHQLHpvxK8VQ+EdHttMtf+WKRxhR6KAq/gAM18P6vrGoaxdPc3srOXYttzwM+gr3L4w30mo6peIDkR3EMQH/AZCf1FeImx2ws565Cj6k4rSNloHK2UY7qQRrC/wAyqGT/AIAxyV+gb5h6Gi2uZIt0eSFfGcdmH3WHuP5E1e/s19qsRweauLpR+Ydfl3A1pzRRPJIwirs2cc96swxuXGRx0NdXouhXOoFvLQFYyCzEgADIDDJI5+YYFa11p+n214Ujbzogchx8pdDgg45w2DyOcGpdVJ2KjSurnLmO5STybgtIoUFX6nZ9fVSf1NeteA5bzEcOpFZbCYm35box4MeexYH5c8HK4OcCuH1fUIbZCbJQkUZEmw8kDBDKT3BBNc+dUurVHS2lKpJjIB9OB+QP8u4FKLclqFSCR6jqHh/UNF1a5trCSVLqF8r5I+aRGAZSAPvbgQwHYkgdK9C8N/FvxBpYGma4BeSCMSwshdHmi7lNybWYY5XIPXjiuZ07XX8U6ZY6uz7dStEW2mYHDM8eWRs9uM4PqwHavX9N05NbttPk1aCMCTc6uQAu/Od6upBjkz1A4J7ZNZy03Eo9i5pnxn0S68lfLvi03CqtpJdDOcY3QBsc+uTXb2vxA0OeA3FytzaxKwUvNa3MQyTgAiWFCCTwPU14d8VPjV8GfgTpf9peOtXjjvST5VhYjz726YD/AJ5r93cB952Ue9fkp8cv+CgfxS+Isr6R8Og/gnQFYj9zIJdSul5H7+bG1FI/gjA92ao5UxSlGO5+v3xi+Nn7OmhaC1r8YbnT7myfc0VhqVp50k7QnDeRFKuWdCcZXBUnrzX4f/tI/EH4EeIdcFv8GvCunaFbRSETXNs120k4HQgSSfZ1U46JGTj+IdK+VNV1rW9euftuuX1xqFwS5825laV8yMXbliT8zEk+pNZRQ9qqNNIwlVT0PrHTPjH4ek+DM/gzWGklvLbTLzTrZdoKt513DcQE5PHlfviCBkFsdCa+Zvtlv6msfYaNhquUjnP/0/PRT+aNp9qcqtXacYRM0TiRCQy9DgH+daa6jes6yNM7Oh+Rix+X/d/u/hVAIaswoSwxTaA+3PgZ4z1e9u9Ph1G9uU0DS4YrVjdXDeRNdOdxVEwXmmZySOdscYywxivt7w1Zoms3t2gykcUcURzkYf5jjPrgY9sV+aPwRS81zx1oejERuhmUBp90nlRJmSQRJnYNwXnKkdzX6kaGfNe9uv8AnrcED/dQBR/Ks5HTB6Fu5kX7WgYhVjR5GJ6DooP5ZrwDxf4seOwnkkOPMMN+6nssjs9uh/7ZWynH+3Xomq3z36Q2ETkPqU5hyOohjLM5/wDQa+WfGerLq19rktvzBLqcVvEB0EVpbeWgHtzTUTRHOz6xM0QWZ2aWS8juJGJ5O2J0yf8Avqr3gPxfbaf8VrPQNwF1e6bqt5GM/wANqsajj/gZ/KsBbb7VIcc58v8AVFP9aq+GdLS38dP4xmA3WEtlYI3dbeYSrckH0K3QJ/65j0py01NIpy0R0fjLVmvdVvxMkYMV8wyq4L7fNwWxwSM1xN5L5lm2zhkQkYHdTu/pT/HF9JYazAHU5vtWWCT2MiSkH/vrA/GonjYRM3oD/KteVEKdtDQh1RYoXjCIwcYyQCRwcYJ6dj+FLBqAgYMvYYGQDx1H5VzqSw3lrPJZtuMLywOP7s0X3h+oI9iK0YkSZUdWASQAhuoweQeKfIhe1lcnTUjBJJBGxVXw4XOAccdPbNZ+o6lKhilY4Hmqp/4Gdv8AMioLy2Z1LYJaPJ46kYBI/IkVR1xHl8Ovdpy2xWz/ALSnr+Yq4xiQ6j2NCSR34bv6+9Z0WfLMR6xEp+A6f+O4rWijM8Ec6jh1DfmM1QePbdEdpEB/FTg/oR+Vaqxk22d18O75YNcTT52CxahHJCuTgCcYaI/g1dz4y8T+P9K8B3eo/DYxvr2h266oNOk/1eo28Cqt5bsOgkCgvGR/F2PIPijubSGG6RtrwzowI6gnjNfUtnpd9e6lbeNPDSBmuokkeIkFGkV1+0x4P3S0Yfb2O8VhUSbNFex+Fvxn+JD/ABL1W58V6fYaJDFehjdxw2aW2oxuWzi5Rid7IeBNFlW6kIxKD5yK19jftifCGD4dfE67vdFg8vR9ZjGq2O0YUW877JI/962nzGR/caLvk18gFahK2hzVNytRUpXnpSbapozI6KmCDFG0UuUD/9ThRinVADxTw1d2hxk681ftxlhWchq/A3zCi4H2T+yZopvvHGoayy7hpOmSsp/6a3BEa/jtD19/6AfL0hX/ALzyH82I/pXyz+xrpIi8La/rrLzd30VqpPdbePcf1l/SvqIEWWlRp0Au/L9ODOR/Ksm+h001oeKPq0sCX+oIcNp+ntBAT2uLo8n/AICoY/8AAa+dNGP2qymhbkrexSZPfzI8f0r1/WbrytC1KOPIby7iVz/tE+Qn/fIZj+NeKaBfQJql3pBYee8S3KrnnZDsXOPq9aI16md4L1aTU9L+0SKBKk08bD2SVljP/AogrfjXonhbT47yLUIZlykssqP7goqH+tcH4c0OfQzbb5POhvrWPB2hdk8SLkEjruTocZ+XmvSvC17FaLe/aIpljE5/erGXT5gG525I69xXPVleOh10I8snc888Y6S+oagkbMDO7uEPpdpG4jP/AH8ANXrexjvtN+1RL8k8PmKO43DIH1HQ1ueKZtPnvFutPljnWZPPzGcsk9sy5OOobbtIGOdhFGiXVvGrW2B5MjtLERyAkxLkfRX3Af7OK2hVvqc9SnbRdDyrQbE2msXiAD7PqlznPZL5II5AD7TQnA94cdWpngyO6SHUPDmoZN1ol7NbozdZLN28y3b32xuqE+wPeu+s9OtTPqthdyeRHJBDMsoGWSW1lZA4AB+ZMxEeuMdKwLi+Sa9Gt2cTTXylbW4hgXBeVOBgNtOyZCQCehEZ/hIpKrZ2CVK6Ul1L81qsM656MR19CGB/mK8/1S8EHgrxGmfm0yOaVc/3FTzAPwKlfwr0fU7qKe1hvoMmPcucjBAJGQQeQQwAI7civN7zT2nvdZ0uZiItUh+zMAP77KCfr/pJ/KtPaoz9kzpPDcqXeiWkyHKlAAfUA8fpimXkQDQtjlZWQ/Qg/wBcVhfD5JrPwnZ2Fycy2a/Z5M9d8ICn9RXQXb7t/p5qOPwYVtGaM3TM7Vxt0+cf3TG3/jy19IfB3xMYZhok7fu7iFJ4sn7ssf7tx/wJQD9R7185618tneZ/uxfq610vhzUJLLULGRG2NllDDsWOFP4NinugkrOxa/a58AWnj3wPrltZw+drHgsjXoIVH7ybS71GW9iXuQyo7r/00iHevwuv7B9PvJrNyHMTEBx0dTyrD2ZSCPY1+8Xxs8eR/D/xn8MvjFPj+wNTkuPCniNTzGtte7ZIncdMQypI3P8ACWH8VflN+0t8LZPhr8S9a0axhY6fZXXlW7ZyotLgefZEN3UwN5YPrER6ZlmM1c+ZyuOTxS7c1+wn/BM/wp4V8Q+HfGs+r6dBLe215bws7ypKLi1uIWDRS2z7gYwQcMV2sWI6qa+rviD+w58BvFWkXNtovhuDR7uRCVeyJhJkUHYynnYw6cfK44dW4ZcuezGqV9j+c4JxuxwCAT256fyox7frXtfxs+CviL4NeJ00nUUkuNOvonudOvGTaZI45DDLHIBwk0EymORemcMPlZa8Z8t/7v61Sd9TNqzsz//V85VqkVuetUVkqVZBnFdtzjLwarluw3CsnfVu2YsSeSFGcDqT0AHuTxQNI/X39nDTRoXwY0N3G19Raa8b3M8rBP8AxxVxXpHiGZk0ORl+958+3/eQu4/9BrHsLZfDPhnwt4fbCCwtbGKRRx86IqAf995P0Bq3cXEepeGri7jyyxXksnP91JmVv/HM1n5nUj5r1S8SRL+DPy3BlQf7p3sP1xXkui6U0/iXUtcgQNJp8VpDJ0B8iZZC4BJA+9sbkgYWu6vI3BkiBO4KR8uM5xjjPH518hfFS68Y3PiCx+Hfh+YW2oeMJYLE3KLLbObdQyuzgPtdFB3FQWB5xgUVHpoaRstWesal+0d8F/Dul/2DrWuEavaSN/o0VtNJKkkBIG4BMYIypIJHNdz8O/jP4C11ryLw1qUOpSzXA8u3VhDcvtijz5cc2wyEAqcJkkMMA5rzDWdD+Hn7Pek2HhbwP4f07VfE95CJp7/VEWWTyk+U3E7nLkuwIjjQqoweQBz87avd+AfFN7HH8V/DekWp80MviLwvC2m3+nsSCJXiQyJOiE5cElgoJwSK0hl+JnSdSEbxFPHUqdRQnJXP061G3i8Q6OLuxQ+ehE0O5Sj70zlGDAFSwLIQcYzzXjkIaBLh9NO+O2lLBDwYWc7grDqEf7v+zx2Ix3Hwi0rxtoGi3Hh7xnq66+LORTp2pFAJLmxkUGFncHDsMEHOWGAdzAg1e1rw1Lp2vf8ACT6UgaOdTHfQYJVlb7xZRnKNk5IBKt82CpYDz4zcdDvlFTV0Y2hahbtrWl6tbt+6une3bPBH2hMAH0IlRAfc1qfE6TTrHSJNWnKRT2sZczSyLDCIQcsJpWIVFB5VvvBvugklW5bXNDfR5vteksTp2oOsiYIb7PdZDKwIJGN4BxnkjI5znzj406RpniRl8f8AxL1C6g8BeFtPW5utHhBU3+pTPtW28vGZDkogOcszADaN1N+9JNE3cYtM8p1P9pLwLLZrd6TaarrqXZmF5JZWoWCMx5XzNzbNrkgBlIwxIZT6z+D/AI2/D7xvrKSW109k8LpNcLdhY/LVWgBDMGYbty9OuK5nSfj745sLKJtFt9J8NWBJe20e1sI3EEOcqkr7gWbb94qF5zgV6wPDPgf9qrwPq0Oo2MGh+L7GNIZdRsRskUnLQygg7pIGZSHjckrjhs7TXo4jLMTRp+0qRsjz6GY0K1TkpyuxfD2vaffrq9/ab0sH1Kf7K8ilGmWVywZEYBtrFsJxlgM4wRXUsu4YyCSwGO/BHP4185fAqLW7O21Lw94kIfWvD9/PpV07q8zxPAUXKseMSKMhjgspHXpX0nDGTKgPXI/QiueEtDtUeZ3Kutpm2ulP8TW6/m4pRvUQunBCMVP+0GYj+VTa0Mqif89LqBf++FZ//ZaZJMkNzBaOfv23nKPXy5SG/wDHXrppS0Mq0LS/ruW/i7pKfEL4EeMPCe3zJ4LVde05ep86y/0hlX3aJZY8e3vXw5468QP8Sfgj4R8e3H+l6p4djfwjrisebiG0BurCRz1y1sZ13H+NcjkV97aLfiykhaTDJbyG3lVuVaCbJGfbdkH2avzZ0u2/4Q7xT46+FV6zLYXzSQwq3QTWEplt3+r27Sx5/wCmlVLc4pLWx2X7JHxf1P4MfFi0gj1Nk8N+ISkFzavbS3K3m9tkO1YQ0kc6MSAyqwDAqysCCP6DrG8ttQtYr20ffDMgeNiCpIPqrAMp9QQCDwQDX8qNgC6nTpoknkhczwRybtrSJ/rIjtKtiRV6Ag7lGOpr9yv2FPizo3j/AMCXeiwz3lvf6Q8aSaXd3z6hHBGVwsttLOv2hIpCD+6eSURkYVgDisJodOXQ93+Nfwl8OfEaz0z+19NW9jt7maO6jUYeWzvYWiuUGOdzDa6kciSNGHzAV87f8MT/ALM3/Qj6z/3/ALuv0Bpcv6n8qy5mtDXlT3P/1vI99SrOwTytx2bt2O27GM/lWWJad5tdhxml5or034WaAfE3xI8K+Fyu4XupW0tyPSGNvNcH6RKxP1rye2ZdxmlGY4xuYf3sdF/E8Gvqn9kLSX1Hx/qvjG7Vni0SwZQ3rdX7eWqj3MYkA9CRQaRWtj7/APiHrrLrYiiPNqRMR6P0jH4Zz/wKtjwRcrJ4S1aKc7kguZS2f+eckaO382rxTW9S+16jLeXLjNxcNK7E4ASPLk+wGB+Fet/De0ulivdP1Fgn9uWEd5FAV2tFH80ZDHqWKyIzcDaTt7ZM9LHTY8MmgJ1GW1b/AFiSmNvrmsOb4VWPiHxToOsaNDEut6BfR6hCZCc3SMrpPAXOdrPFu8tjwrgZ4JraMksPi6OC4/1k6yK+f+etq3zfnk10nhzWo7D4iwWDHBa3juR/uxTGJ/0kFTW0Rvh1zSsyH416dqeo6v4W0xdN0ufwndkQ6gtxawi9iusMYFe5O5kjfkAL95xtDYPPypJ+yX4r1rxL4uu573ydGItpfCcSRAG38qIfao7h9m5kBUlTljlifUV+pF/DaXizw6hbI6TAoUYBvNAwPmGMHHAGc4zj1rwDXvCnhT+1Vuha+dLB86K00skKl+ciJnMQOB/d4qnjatGNqcrW/PzCtkkatRyeqZh/DfR9Q8NfD/w/4d1Rg9zpljFauwk84ERfKmHKpkbAP4RjpzjJ7XINU45N4z2Nddpx0saDercEC5dgUz975fu7fxzmvNUnOTbPV9goRUV0OXa1tmjeJokMcmd6lQVbPXI6GuQ8YjxZaaEJvAN5b6dqNncQTCS4gjuUFvG371VSVXUME5U4yCMAjNdqTkcVnXDMuNvc8n0FJT5ZKSJVBVYuDe58ha1+z94v8c/FDSPEGp6sms+CdRtbqTX1GFN1fyh1haNUjMYhyUHyuqKFIKnNejfB/wCG+hfCS+8RalBc2txYag1tb6fc2zrN58ah5GhQruZ3RyVKjPzKQBwa76fwz4akm3HTo0zIZWSLdFGzA8s8cZVHJPXcDnvWzb7IY1t7eJIoY+ERFCooDHIAHA554710zzOrJOF9H0+61uxyUOH4U5qo3qv61Pny68IxaD4r1jVZNj3mvOup3BUYWNpHaOONc8/JFGoLcFmyeMgC7pp86UN1Adx/3ySK6HxfcJJ4vuLYHLRaVZysvcb57kD89tc/4fcGxeUnnzphn6s1EJe5c6nTtOyG6lEJb6xt+/mTTn6RxBP5yVxnjG8/s3WdFuM4UROH/wBx3VT/ADzU974mEPxR0jw8RmO80u9bd/dk82IqPbKI35Vz3xMmX+0NJt2Bw1nKM9sh14z6kZI+h9K6KLs1c5MQk1Jo9DQgOFcjy50MLnsDxtP4HBr4f/aM0uXQ/H2neLkQj7dEhmOP+Xizwj592j2/rX2J4bujq/h+OTO6WDMUvruTv/wIfzFeWfHnwyfFXgG6uYE3Xml/6YmOS3lgiQf8CjyfcrXWldWPNq9z8/tdX7D4k1D7I23yL2Z4W9AJCyH+VfTv7Jvjq7+Hvx606XTXEdl4khNtJAThXWYeaiD/AGkkUov6c183+K0Q6zJKnSWOJzj+8UUH88Z/GptH1CbTH0XXIJWt59J1BWSZPvR+W6Tow9w28gVkzGO5/UxbTx3EEdzEcpIoZSfQ1Y3L61xvgbVYNZ8MWF9atujaFR13AMB2PdWGGU91INdfWElqdCP/1/AxLT0O7JJ2qOp/z3qh5iR8yNk/3VOT+J6D9TUb3JfGcADoB0FdhyJ2NaW4xbcfKHbCj/ZTk/mTz9K/TH9nLwyfBfwdOtXi+XcavI1+2erSzL5dsv0jh/ef7z+1fC/wW+Gd78WfHtj4ejRv7Nso0utTmA+VIAd20ns0jHYO+MntX6ceOtQs9PWHQbHEVlpUYyq8Dfj0/wBlaaRtSjrc5nQNLPinxfZ6EQWts5uQP+eEWJZl+j/u4z7Oa+gdeu10nxroV9/BKws5CBxtui0eeOwl8r2rzz4J6bCE1bXJm3XpkSzZO8QZVuGz7sZFHuIxXd+OdPe8t7CdBu8q8tkPUYDXELg5HTDRjHuaT2NW9Twfx1B9g+K8EScK1/LIP924jRiPzJFeT+LdZl0P4g+H/EoLCGG3vIrsDP8Ax6yNGXbH/TPAf6Ka9T+LF2i/FuBFb54pINw9iqSA/wDkUj6AV5F44eaDxNoF6hH2eBLr7UpHSKVoYw//AAF2XP8AskntUySkrMuEnH3kfd2o+JNO/sqwvTcxibUYFMALj94VUZ2euC34kj2rym4liSUNM6qZH2ruIG5j0Az1OBwBzxXkvhPx3a6BJY/DjX9HvdYtp2luPD81hZyX0+nvGU3wyRxK7pApdWjlA2pnY2AEJ9Y1bwhrtzqFhHdvNCjrJMtpFHA7qItoMryyMscTAthcs2CeACMHgxMKl2kr2/rU9yhiouKkilca1YabHNNqLi3hgIDSEh1GRnkKSyY/2gO2K1YpLXUbNZYJFmt7lAySRtlXRuhVh6+orgfFnwAbXNJ1TUdV8Rp4et/3souInDXESqD801zkKMY+baD/ACzzGleFPFXgTwLJ430HXFuNMungji07WpDJBCoUqblJ4Yo3Jnf5ivlkYK/xZNeZGrXhP97C0fVX9dOn4+p2zpU5wThLX009PX8D2/3rndW17R9Kkht7+6ijnunEdvCXHmyueyLnLH6CvBJfEfxbvhq+h+J0sdI1zTbryjp9jOXWS1liEkE4I3ybZDhWDkHnoOo8J1HSPiB4J8SnWNY8K6dCTP8AaJN8yrdGIMfmijMpkkBUkEB1J5CrzzwYrOYwm6UI6rvp/X4HbhMoco+0nNLyW/8AX3n3oUQsrkFHkGAr8NxzjHr600RrgeXjBJxjkcn/ABry/wAM+LEvbm3trmZbNboLJBbTq0aSKVKk27sz8FSGERO4HnOMisnxbr1rYWi/D3wkzRlImW9ukJK2tuWw8ayd7iUkjg5jBLHB2g+jhqjr2lBaM4cRL2KfO9Tzmx1mXxB8RPG+vM2bLyNNs7ED/nhbNcrvz/01fdIP9lhWnoFyG0ZHU8OXf83YivJLrW00zwv441HTCPMhAs4FTjbJFAdij/dMw+leg6PMLXw/BntGp/D71ew4qKsvI8unVbs35/medXlw0vxQg1FiQLaWKKNu2NkkbD83NeyX2hWXimWTS7slTLZFoJV+9DPHKGRx64yQR3Ukd68iuLKaWxbVYVLz2yWl82OTslluSx/Abc+wr0O61q9s3tbjR0Et3cxfZ7bPKiScOEdv9hGwzewrq5dmcDnfmTPP/h5rv9n6zcaVesoeSR7aZEJKfaLcsCUzgkOoJH+6BXq2q28SSCMgNFcKw29VP94fiDn6Zr5v8e+H7zwd4hYaYzLEsMV3bTnksYyPMY/7Ucw3sP7khFe46Trj+KPCsOp6WB9pCieKMnO24h+/A3s3zIf9k59K01WqMItNcr+R8CfFjwhP4b1a6cxlLcahJBAeoNu8UckHPsN4Puprzm1j36HfD/nnc2jf99LOp/pX3Z8btLtPGfwmfxFoUfmC1mhvsY/eRpHujmRu+Yw7Eg+hr4csxt0LUSf4rizUflOf6Upa6nNKDi7H9AH7JHiI6/8ABLwvJI5aeDTbeGQHv5aBFPvwvB/DtX07k18G/sZax/Znwx8M6XefL9rs1MLejeZIwU/7ytwfX6190/aP9ms5R1No7H//0Pl/zafEJrmaO2t0aWWZljjjQZZ3c4VQO5J4HvWWJa+zv2M/hlF4o8cHx9rMYbTfDkqJaK4yJ9TkBaPGeogTMh9G2Gu2xyxV2fefwi+Gdl8CvhgIrtVbXNQ/0zU3HJa5ZcRwA/3IQQg7Z3N3rzXWLk3Mnm3bZWWRpJGP8Sx/M5PsTtX6Gvb/AIh6uL6+OmRSBY7dCWPbcRyx/wB0c/UivPPAOhR+LvFRuXjJ0rSxG7Bhw4QkwofeR8ysP7oAPUU+h1K0UeieFbV/Dui2FtZwRweJNRimv5bST939tTeSqzOM7JVjKqjHO3btPGQN6HxfpPii3tbKzYwXx1O0huLG5Hl3MLxSrM6smecJGxyMgjnpWx4q09Tcab4mTifRZ/NkIGS9nJ8twvqdq/vB7pjvXn3xIbSdF1dPFtrEkerxWU1pbXSgHNxeDy42I6P5MIlfnsyj+IU2laxCbPnPx7qJ1D4uX2qxyM9tc3CG3OcgLbRG3bb7MYo2+rZp2viOTxBp8Mqh0ksr1HVhkMrPBkEehANcVrF5d2U1n/atv5U8BlCXEILW8qhN5IPJjb92Pkf1+Vm611WuTB/Fen46GxuCP++0ocbSRcZXR7T8CIjp2q+Jbh3WX+z7C0jhmbmRYbh5pCjk9wIVyf4gFJ5rXm1rV7nwu9/q9wJ7nW72UxFc7UsrNiiKM/3pNxOAAce1VfAXh7Ur/wCG3iltBIh1bWrn7PHMWA2JDFFGrf8AAA0jBeMk470ni9rGz1OLRdNz9i0W2hsIRnJ2wrzk92z1PUmuPEtrU9vCwtTij5F8Y+O/GWufEpPA/hid2tUeKB1nJa1QJn7TJsDLuMalhtIYFlFfQnxp+K1q/g+y0B9N+z2kl5DDGB+8VkgjLruAACAFAOe5AGe/i3ww8NyRaldeJNWjZdRna6b97F5cii5dJWGSASu5mxx365rE+JOs6j4p8ZRfCrS3CWcsenT6pMsm2RF+2w3G2PBzv8mEgnssnvXiRpy5ajT1lp8v6uerUrRvBW+H8+p9D/EY6dqHiLTNe0u+EV3qFglvMsW1LhLq2ZSjb8ZGFAx8pBCn3rg7LS2l8XXuq6hp9u92lvbg3juTJdSHeHl2kHCsGKsD0YDHGMs8UXIbWrGeJx9o0qG41IR9S8WVhkXH+1GzgHs2KTxBLq002j6lobBxDeRmdeB5lnMNsnJ7BSHA9VFTUwtJ1HVa1bT/AC/yuKFWpy8ieiVv6/Ik1oaPYySafr8udC1NVt0t3UeRDcZJxuHzIHX7mDhSD0yK8bKXPh7W9T8F6Kn+kSOp093JdY7KbLLM5PLLFlk65ZkAJy2a9l121stf0y70m6CyRzKUYH+FxhlPsVOGBrhb2wl0HSrXWbmU3FxosDQyygZeexLBmV/9qLAcEdSp/vkDqw1VQnbozmxeH56d+qPJl0i2tvDdxpVizSQM+r3JdzueUW8Dw73PdmmwxP8AersNSuTaeHlVc5FqMAdclO3vWFall8N3M7DmPw8z4/6aXu+Vv1UfnWh4hvbGxghN++yASImACWfYC21QOSTs/WvVi72PIk+WL9DrPD4t4L2785kW3TTrYOXICBFe4yWJ4A29c9q5my1W1CWt1ZSGS2sZJAjkEFora4h5wecGBmPPatDRtItNdEdxqDSSWwtrcNZn5Y5HUuwMuOW2EnCk7c8kEgYsa1oOnWAtlsYFgt7qaS3nC5wPtcbRZ5zgZYewwK67e6ccnqaPxQ0g6j4amvYE8y60hjdqq8s0QGJkx/tR5YDuyrXj3w4v/wCwNVezSQHTdSKyR88RTYG1gf7rrhT9FPTca910nUF1BdHvWA8650qRbsEdZraSONlb12u0g5r52vtDOg6tqHhzlY7WXzLMg8/ZJiXhwf8Apmcx/wDAKqX8xl5HoOveI9I+HWrwWOo2xXQ/FN5P9qm/5Z2zzxqrEjpjeCW9FYHsQfjXx14MufCceoaZ5REkOpssqgcCOOMeTKnXMUwmyD0VvkJ6Z+v2tLb4m+EbzwlrACajboGik7FlBCSrn34YV5Xp3hu48ZXfhfTprpm1bwveQaPqjyEFZrFpFMsZB4byC3l8/fU5/hrFLUc7tWPt/wABaZJ4b8LaJp8LGGTTNPs13LwVeNEBI9w3Neh/8JdrX/QXuvyNczMMMQeP8Kr4HrQVY//R+QovMnkSCBGkkkYIiLyzMxwAB3JJwK/Yz4BWemeC9Kk8JQhfL8HaZFLqcqnh9W1HMkxPqyqmweibR3r80fg/Fo+l+Lf7cuSl5H4dtZ9Wu7gf6mP7Ov7qOLcAWd5SgLkDjIX+8ftj4G6rcy/BS81+/fOo+MfEV7d3D55MMGxMfQFCAPSu6Pcxgj0/WtaluI5nl3NNfP5s23lihOI4l93JAA7kivqjwX4eTwxoFvpzKBcsPOumXvO4G7nuF4RfZRXzf8NNGudb8Rx63cWU8+n6Z/pCOFAimvMlIkV3KqwtwC7YJxJs7givp83WpMCxWC1QDJZ2MrADqcAIox/vECnc0euxb1O+hsLdpZV8xmBCRd5D6Y9PU9hXzDEdP8c+M7fwW10y2unwhRJnPmrINzvCcnP+rESE9BEDznlfHHi268S6gfDfhh55LHeBfajybi/dT8ttbBQNluDzI6gBzwn8TmhN4Y1XwLf+HfiBq6ra2trfx214mcPFZ3GAZJMcBY2CuRnIUN61cItasmT6I4rxlZzadDqdjcj99p7sJAOhMBDMR7MoyPY1xWsWhvtf0mRZpbeS30pmWWFtrBmMXBBBVgQ3IYEe1er+O7yz1TxjqFxbnzLTUR5W7GAzxJtJ5/voPySvMtKjkurvS7a2Rrq9udOhhtbVCDNOzFUXAPbEW5nPyquWYgA05WurlRXRH0R8CdY1S10bxLp2oTrObS5gureQIIz5dxFsIZQSCQ0JJIwDnoMV5prF/ezay92bl1Tc7NEoAV5HYksx6nA6DgdznjHp0Hgu2+FOkT69d3LXF7rUcdnqcu4+SJBua2WJT92ONmeNeMuZNzc14nd3HmTM3qTXk42ex9JhIPlSl0NSXUbS3uRJGm+6nAzgnIUYBJzkKowPqfevOrZNJ8LX1z4m8QS/aNR1XUJhbIkbSyM8pIhhhjUFmkEKAZ6AKScLk1u3d/b2NvLe3syQQQqXklkIVEUdSSegrmY5bXxNPF/aalNOuI2+xxFiv2pXX5/MIIIBXkR9Sud2eVXhjeWttjpk1HRbsu6FqNxr2uXWqzQr5e17YlHEsMcIxth8wDbJMXy0gjLIn3d5OK6lXNsfs0agQKoEWP4AoA2HnPuD9R255KK8tPDuswaHBJiyu4R5NuuSLNk+RP8Achl+6oJHzjC8E7eilkNZ1X1NaCT0JjKoZmUAFsZPrjgZ/CvPviXqDw+D9QtYjiW9ikgBBxhBG8spz/1yjcfU11zOa8D+Opcw6PazgeRJBqEi5Jw1yscexSM4OIt7AEH17VnSjzVEisXLkoyaC/1vyA/hyzj3PdT2NjJIT8qRARIwUdS3LegHv0rs9Q02K/8AEukWsoDRWyPfTg9CQQsYPtuB+oBrhfDOmLf3dnq8+WeXVZGVfQQLK2T9WjH4V6dcKzT39xCMzT7LGMjsqLhj/wABLOx+lfQ0VY+YqttFnwbJvsppTk7pMfqx/wDZq6C90xvEEUumBzDEE8ySUdUYcxfjvG76LjvXOeFPk0kPGhY3Vw5iQdWy2xAPrt69hz0rvdTuIPDelx2efOu7lskL1llI5x6KAMZP3VH59UnpY54xW7PMPBd1I2t6rbXJCvF+/iix9z7U5a5H/AblG/Ag96y/ifZiJ9N8SIP9TKLG5I/543JAjY/7k20fRzU08U+keIbPWt3mfbN9tckDA3yfMmB2GRtX0zzya6PW7a38QaPeaPM2I76B4Q/90uPlce6thh7irSvHlMno7nkkN3daNdxazZjL2x3Ov9+L+Nfy5HuK0L22s18Ry+J9K4t9aSOSQdMXMQKyK2O7oR/vYJFZWk3Mt3ZRSXK7JwCkyf3ZkO2RfwcEVpaPGjQXuhs20bfNgPddvzKR7jBx/u+9YLXQ0a0ufSfhLxCNf0XdcNm8sWEFwT1YYykn/A1wT/tBq6DzE/vV86+DdcbTNVV7giMSKbO8XsNxyj/QMcg/3WNewf21on/QQi/M0OIlM//S+a9JvjpXw31h0+WTW9QtrHPcw2qmdx9CzJmvub4D6dLL4I8JaVZW32u41IF0hAOG3s0ju+GQ7EXLt8y5AwDkivzyvrlv+Ed0WyQ/KGvLhh/tSSKn8oxX6ifska34esfD2g3uqTCO5fSHsLQsMqDHN+/9wTsTt0BrviruxlF2PsuxstftrCOysrSSFIUEcaPPBboABgfLDG5H0zXlPiC4v9K12PRfHxuH0y9/fotpdSSJOV6qTJ1MZBJiG3jDgHt9FxSrIiyRMHRhlWU5BB7g1U1TS9M12yfTdXtY7y2kwWilXcMjow7qwPIZcEHkGtLJa2Gee23jj4d6Dbr/AGLFhmHIihZX/wCBO4yfzNY/i7xt4c8TeFrvTPLZ/tO2NopBkFT16eo459aqN8KNPvr5zoOquLCItHIJlFwyyjHyRyAoSF/iLljnjOc143fadDruvT+Cfhf4gg1zXrC6SHVWktdtppsRzveV0kJ3qPuJzvYbeOSrvG+oJHNeG7HXPE0C+E9HX7RrtjIYPMkJEcSwEGK6nYA7Y2jKM3dyxRQT0+pfhv8ADnR/AeuGCN/tV4dFtYBdSjDv5Esol2DkqgDRgLngDuSxPZeD/BejeCdNax0tTJPcMJb29lA+0XcwGN8hAAwBwiD5UXhRVXxpcf2VZwa+pKmxk2u47Rz4Tn237M+xNZVHdXOjCyUaqbPP/jbr0b2lv4ai2usjCe4B5GF+4p/HLfgK+aLu4htYJbu6kWKGFWkkkc4VUUZZifQDmuu1/UZtW1CW9mYszt39O1eX6jKuo69ZaZMu7TklPmntLdR4aJCO8aMPm9Zdg7EV48oyr1LI+inXVGlzs4LXLDxD4nWLWXEggt/MuLPSHTYG8oAq84zlpzncqn5Y+Bjdk1j2GtObLzvs85tpgJMQkHa45V1GdySKec7Qc9c19AQQBr0L/wBfB/Jo/wDGuR1fwpqFlfSat4bI/fEvPbcDLk5Lpu+U7jyVOOeQeSD7NKhGMeVbHzdbETnLnb1PHG17V4NKj0xRcXuqakgl1bUvICgSOAPKhV9qgIvyoT8qKM4Zia9J8GeLJdW36HrC+TqlqCy5bf8AabcYxIGAA8wAr5qD7pIbowpusDW7nTN9/brZKjY8xkBd2bhQsYOXck4Vc4yefQ5UvhldLOl2RuEsdRUyambqc5WOUFQqFsgHcAI5OgKM2OornxWFU4cqOnB42VOpzN6dT0qbzRgRqDk4JJwFHr7/AErhfiNoWn+IPCK6F01FriN9Nkk/eN9rBJLn/Z2FzJ2CZ9hW5B4u0i/jVbAm8vs7JLO1ImkikBwwkYHZGoPR3ZQwwRnIB0ItK/01tUuzvuWTy0GcrDHwSkfA+8QCzYyxA6AADysPg6kp32SPbxeOpqm0nds84tNHTwlr9pHCVTRJ0mMS4wIL4oqleOAs6B3HYSbh1cVqLrMEehtcwODd3Kyw22enmS8zTf7sW4rnpkEdxXWavpdnq2n3GmXyF7e5Qo4BwR6FSOQynlSOQQDXikVlqtpcaja3dsNUbTVT7VaWjql1JZr/AMe5jjkCItvL8zS7GZg4ZdpA59qMOVnzzqO2h7x4c/s/RNFg166DNBHEIdNiH+snyuDIoOOZOxPCpljgE1t+HPCmq+KJ5PEOtsYYnHUdo+ojiz0X1YjLHnpgCn4VtNM1a6TWfFuoQYiRPLgRv3QQ4ISLt5YwOer8E9gPT9T+Ifh+3tzaWckbKF2qq5b+XH61tyta9SFJNa7Hkfji002VRbWsYiiVPKwDyMHKtn+8DzmvMTq15DCVURNPGwWYSsyquf8Alp8oY4PU8evpXQa3q/2m4c7xhicDPOK881ySeOManZgtcWoLFQMmWL+NMdzjkD1AFaqm1G/UynVTlboR3dhqeka1cvqKwLBq0sl5bG3dnUMQhmQhlUg+Yxcdc7j6VHNP9gvrTUl/gcI/urHjP/Ahj/gRqvqWuw3+k6aiMD9lucxHOcwzQuQAe4Hy4PdCp65qtdP9rspIgeWUgH0PY/ga5pKzLhK6szodbSGxlGoHBgjYW10D0a2l/wBVIf8Aczgn+7msr7f4I/57WX/jtbEE8WpaZaPcqGjubUQToeR3Q5+jAD8ao/8ACHeF/wDnxi/75X/Crtcxuf/T+O3i8/w3Z3qcm1u7i1mH91ZVSWE/RiJR/wABr7d+EFtNpnwi0zV+rWj3GpxZ7ok0iTpnsGizj3bPaviqy/5E3Uv+wlYf+irqvun4d/8AJBLH/sEap/6HJXdDcxS6n054c+KFz4dvv7KjuQ+WKraXQZBIQM5hLAb+OcoWGOteqX/j+61Lwfq3iBLJTaLts7S3MjDz7onbIXdCpEUbcMF5IVh7V8eeIf8Akf8Awt9ZP/RD19EWP/JGR/2F77/0qnro3Hex614Se90L4TWlxqf2dL1dNe5uDaJ5UHmyhnJjXqq/MMCvPv2btC0/R/DI1WGIJd+IDcaldydWklmlWRiT7eYAPQAV6Le/8koP/YGT/wBFiuU+Bn/ImeH/APsGv/7b1nbQZ7dfalbWMBnuG2qOnqfpXifinxhDqCyWlygktJFaOSDOA8bgqwJ9SDwex5r0Pxb/AMg9fqa+dNZ/1hp2RdrHnusXUenEaZ9sRZpzstbiUhTLH2cA8GUDhk/v88rgnB1Y6dpmmtGWEcltHut0yWkMmR5eAPmYtJt+rY71mfEX/kLeFP8Ar8k/mKp+Mv8AkKw/79j/AOlcVYU6UafM4m9avOqoqR1dxNcC6jmQlCPte4A/dxJEMce9XI/EEVunl3gaSQjKCMAyPjsF6nnuKrXH+sk+t7/6PirmZ/8AkO6d/uv/AOhLXXHY43udfZabd316usa2oV48/ZbXOVgB43N2MhHfovb1qr4jkNhf2mroGJtLe4Mir1eAvD5gx6gfMvuAO9di33jXIeLf9RL/ANeF5/OKkxrY21WGaFbiBleOVVdXXoysOG9+KpzLinaB/wAi5pf/AF5W/wD6LWifvVpBzOxjz9K801QwW3xJ8O3kAKXjWOowu6nG+AGJ1Vx/EA6krnoc+pr0ub7teVaz/wAlL0D/AK8L2qcVYhyZp3tnf2d/9ltrqOCwvN7WO+HzBDLy0kLYdc7T86DjKZH8PPi3ijQvHWiXsdr4n1GS6ivJFSC7hk8iyYuQFUou0RkkgDduBJADEkCvfNc+7on/AGEZv/SaauZ+OH/ItaR/1/ad/wClUFTYUlpc8jl8CXFnC5F8pdxysQZAPochs+/B+lTaLr9+sh0bXM/a4s+TP089FGfmxwJFHXHDD5h3A7+++8/+8f6V5Xf/API1Wn/XWX/0Q1bLS1jCTGXMMUN1LB0+yFbq3HYQyuUYD/rk7keySAduNi2vR5RBPSsvUP8AkKzf9gqT/wBKrei2+4fwrjqK0mjopSdjtrS6WKYWQOALhwPpNEk4/wDHwa3N0v8AfH5VyC/8hb/t5g/9JTXWUo7EVG7n/9k=" alt="唯一原创作者 emo的lsp 头像">
+              <span class="creator-avatar-seal">原创</span>
+            </div>
+            <div class="creator-info">
+              <span class="creator-role"><span>唯一原创作者</span></span>
+              <p class="creator-name">emo的lsp</p>
+              <p class="creator-sub">原创角色卡制作 · 欢迎同好加入交流社群</p>
+            </div>
+          </div>
+
+          <div class="creator-actions">
+            <a class="community-btn" href="https://discord.gg/x3aKHgfE3u" target="_blank" rel="noopener noreferrer" aria-label="加入作者交流社群">
+              <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+              </svg>
+              <span>加入交流社群</span>
+            </a>
+            <button type="button" class="copy-link-btn" id="copyInviteBtn" data-invite="https://discord.gg/x3aKHgfE3u">
+              <span id="copyInviteText">复制社群链接</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="manga-footer">
+      <span>军令与枪口架得再紧，今晚先交出底牌的也未必是你。</span>
+      <span class="footer-seal">白港站 · 四零七室档案</span>
+    </footer>
+  </div>
+
+<script>
+  /* 双特工预留图片接口：顾清昼已填入正反立绘；叶莲娜留空即可显示机密占位铭牌，拿到图片后直接填链接即可生效 */
+  const PORTRAIT_PROFILES = {
+    gu: {
+      front: 'https://img.emolsp.online/CG/other/CG/%E9%A1%BE%E6%B8%85%E6%98%BC1.jpeg',
+      back: 'https://img.emolsp.online/CG/other/CG/%E9%A1%BE%E6%B8%85%E6%98%BC2.jpeg',
+      frontSeal: '执勤原画',
+      backSeal: '红桃密令',
+      frontFooter: '顾清昼少校 · 正面档案',
+      backFooter: '红桃密令 · 背面差分',
+      frontKicker: '预留立绘分镜 · 正面',
+      frontTitle: '顾清昼 · 正面主图',
+      frontDesc: '东陆军情三处行动一科外勤少校正装或敬礼主图位。',
+      backKicker: '预留立绘分镜 · 背面',
+      backTitle: '顾清昼 · 背面差分',
+      backDesc: '红桃行动差分立绘位，翻转即切红黑反色限定页。'
+    },
+    elena: {
+      front: 'https://img.emolsp.online/CG/other/CG/%E5%8F%B6%E8%8E%B2%E5%A8%9C1.jpeg',
+      back: 'https://img.emolsp.online/CG/other/CG/%E5%8F%B6%E8%8E%B2%E5%A8%9C2.jpeg',
+      frontSeal: '铁幕玫瑰',
+      backSeal: '北境秘档',
+      frontFooter: '叶莲娜上校 · 正面档案',
+      backFooter: '铁幕秘档 · 背面差分',
+      frontKicker: '北境督察预留位 · 正面',
+      frontTitle: '叶莲娜 · 正面主图',
+      frontDesc: '适合放黑毛领军大衣、炭灰紧身审讯军服与黑丝长靴主图，填入链接即铺满整格。',
+      backKicker: '北境督察预留位 · 背面',
+      backTitle: '叶莲娜 · 背面差分',
+      backDesc: '适合放卸下外衣或私密反差差分图，填入链接后翻转即显红黑限定页。'
+    }
+  };
+
+  let currentAgentKey = 'gu';
+  const loadedPortraitUrls = new Set();
+  const slotLoadTokens = { slotFront: 0, slotBack: 0 };
+
+  function preloadAllPortraits() {
+    Object.values(PORTRAIT_PROFILES).forEach((profile) => {
+      [profile.front, profile.back].forEach((url) => {
+        const cleanUrl = typeof url === 'string' ? url.trim() : '';
+        if (!cleanUrl || loadedPortraitUrls.has(cleanUrl)) return;
+        const preloader = new Image();
+        preloader.onload = () => loadedPortraitUrls.add(cleanUrl);
+        preloader.src = cleanUrl;
+      });
+    });
+  }
+
+  function applyPortraitSlot(url, boxId, imgId) {
+    const cleanUrl = typeof url === 'string' ? url.trim() : '';
+    const box = document.getElementById(boxId);
+    const img = document.getElementById(imgId);
+    if (!box || !img) return;
+
+    slotLoadTokens[boxId] = (slotLoadTokens[boxId] || 0) + 1;
+    const token = slotLoadTokens[boxId];
+
+    if (!cleanUrl) {
+      img.removeAttribute('src');
+      box.classList.remove('is-loading', 'has-image');
+      return;
+    }
+
+    if (loadedPortraitUrls.has(cleanUrl)) {
+      img.src = cleanUrl;
+      box.classList.remove('is-loading');
+      box.classList.add('has-image');
+      return;
+    }
+
+    box.classList.remove('has-image');
+    box.classList.add('is-loading');
+
+    const loader = new Image();
+    loader.onload = () => {
+      loadedPortraitUrls.add(cleanUrl);
+      if (slotLoadTokens[boxId] !== token) return;
+      img.src = cleanUrl;
+      box.classList.remove('is-loading');
+      box.classList.add('has-image');
+    };
+    loader.onerror = () => {
+      if (slotLoadTokens[boxId] !== token) return;
+      img.removeAttribute('src');
+      box.classList.remove('is-loading', 'has-image');
+    };
+    loader.src = cleanUrl;
+  }
+
+  function renderAgentProfile(agentKey, withSlash) {
+    const profile = PORTRAIT_PROFILES[agentKey] || PORTRAIT_PROFILES.gu;
+    currentAgentKey = agentKey;
+
+    const flipSceneEl = document.getElementById('portraitFlipCard');
+    const sideBadgeEl = document.getElementById('sideBadge');
+    const sideStateEl = document.getElementById('sideStateLabel');
+    const flipBtnTextEl = document.getElementById('flipBtnText');
+
+    if (flipSceneEl) {
+      flipSceneEl.classList.remove('is-flipped');
+      flipSceneEl.setAttribute('aria-pressed', 'false');
+      if (withSlash && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        flipSceneEl.classList.remove('is-slashing');
+        void flipSceneEl.offsetWidth;
+        flipSceneEl.classList.add('is-slashing');
+        setTimeout(() => flipSceneEl.classList.remove('is-slashing'), 520);
+      }
+    }
+    if (sideBadgeEl) sideBadgeEl.classList.remove('is-back');
+    if (sideStateEl) sideStateEl.textContent = '当前：正面';
+    if (flipBtnTextEl) flipBtnTextEl.textContent = '翻转查看背面差分';
+
+    const setText = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+
+    setText('frontVerticalSeal', profile.frontSeal);
+    setText('backVerticalSeal', profile.backSeal);
+    setText('frontFooterTitle', profile.frontFooter);
+    setText('backFooterTitle', profile.backFooter);
+    setText('frontSlotKicker', profile.frontKicker);
+    setText('frontSlotTitle', profile.frontTitle);
+    setText('frontSlotDesc', profile.frontDesc);
+    setText('backSlotKicker', profile.backKicker);
+    setText('backSlotTitle', profile.backTitle);
+    setText('backSlotDesc', profile.backDesc);
+
+    applyPortraitSlot(profile.front, 'slotFront', 'imgFront');
+    applyPortraitSlot(profile.back, 'slotBack', 'imgBack');
+
+    document.querySelectorAll('.agent-tab').forEach((btn) => {
+      const active = btn.getAttribute('data-agent') === agentKey;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+  }
+
+  document.querySelectorAll('.agent-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-agent');
+      if (key && key !== currentAgentKey) {
+        renderAgentProfile(key, true);
+      }
+    });
+  });
+
+  renderAgentProfile('gu', false);
+  setTimeout(preloadAllPortraits, 300);
+
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 滚动斜切入场编排（带安全兜底） */
+  const revealBlocks = Array.from(document.querySelectorAll('.reveal-block'));
+  if (reduceMotion || typeof IntersectionObserver === 'undefined') {
+    revealBlocks.forEach((el) => el.classList.add('is-in'));
+  } else {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+    revealBlocks.forEach((el) => observer.observe(el));
+
+    /* 兜底确保在无滚动或嵌入容器内不会长期隐藏 */
+    setTimeout(() => {
+      revealBlocks.forEach((el) => el.classList.add('is-in'));
+    }, 900);
+  }
+
+  /* 立绘展框 3D 视差倾斜 + 红刀闪切翻转 */
+  const flipScene = document.getElementById('portraitFlipCard');
+  const tiltWrap = document.getElementById('portraitTiltWrap');
+  const flipBtn = document.getElementById('flipToggleBtn');
+  const flipBtnText = document.getElementById('flipBtnText');
+  const sideBadge = document.getElementById('sideBadge');
+  const sideStateLabel = document.getElementById('sideStateLabel');
+
+  if (flipScene && tiltWrap && !reduceMotion) {
+    flipScene.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const rect = flipScene.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      const rx = (-py * 9).toFixed(2);
+      const ry = (px * 10).toFixed(2);
+      tiltWrap.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+    });
+
+    flipScene.addEventListener('pointerleave', () => {
+      tiltWrap.style.transform = '';
+    });
+  }
+
+  let slashTimer = null;
+
+  function togglePortraitFlip() {
+    if (!flipScene) return;
+    if (!reduceMotion) {
+      flipScene.classList.remove('is-slashing');
+      void flipScene.offsetWidth;
+      flipScene.classList.add('is-slashing');
+      clearTimeout(slashTimer);
+      slashTimer = setTimeout(() => {
+        flipScene.classList.remove('is-slashing');
+      }, 520);
+    }
+
+    const isFlipped = flipScene.classList.toggle('is-flipped');
+    flipScene.setAttribute('aria-pressed', String(isFlipped));
+    if (sideBadge) {
+      sideBadge.classList.toggle('is-back', isFlipped);
+    }
+    if (sideStateLabel) {
+      sideStateLabel.textContent = isFlipped ? '当前：背面' : '当前：正面';
+    }
+    if (flipBtnText) {
+      flipBtnText.textContent = isFlipped ? '翻回正面主图' : '翻转查看背面差分';
+    }
+  }
+
+  if (flipScene) {
+    flipScene.addEventListener('click', togglePortraitFlip);
+    flipScene.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        togglePortraitFlip();
+      }
+    });
+  }
+
+  if (flipBtn) {
+    flipBtn.addEventListener('click', togglePortraitFlip);
+  }
+
+  /* 涂黑密电斜切显影 */
+  const secretTelegraph = document.getElementById('secretTelegraph');
+  const revealHint = document.getElementById('revealHint');
+  if (secretTelegraph) {
+    const toggleTelegraph = () => {
+      const revealed = secretTelegraph.classList.toggle('is-revealed');
+      secretTelegraph.setAttribute('aria-pressed', String(revealed));
+      if (revealHint) {
+        revealHint.textContent = revealed
+          ? '［ 密电已撕开显影 · 再次轻触重新涂黑 ］'
+          : '［ 悬停或轻触黑块，斜切撕开密电 ］';
+      }
+    };
+    secretTelegraph.addEventListener('click', toggleTelegraph);
+    secretTelegraph.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleTelegraph();
+      }
+    });
+  }
+
+  document.querySelectorAll('.stage-panel[tabindex="0"]').forEach((card) => {
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.click();
+      }
+    });
+  });
+
+  /* 滚动到进度选择区（不污染地址栏锚点） */
+  const scrollToMissionBtn = document.getElementById('scrollToMissionBtn');
+  if (scrollToMissionBtn) {
+    scrollToMissionBtn.addEventListener('click', () => {
+      const target = document.getElementById('missionSelect');
+      if (target) {
+        target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  /* 复制社群邀请链接 */
+  const copyInviteBtn = document.getElementById('copyInviteBtn');
+  const copyInviteText = document.getElementById('copyInviteText');
+  if (copyInviteBtn) {
+    copyInviteBtn.addEventListener('click', async () => {
+      const inviteUrl = copyInviteBtn.getAttribute('data-invite') || 'https://discord.gg/x3aKHgfE3u';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(inviteUrl);
+        } else {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = inviteUrl;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+        }
+        copyInviteBtn.classList.add('is-copied');
+        if (copyInviteText) copyInviteText.textContent = '已复制链接';
+        setTimeout(() => {
+          copyInviteBtn.classList.remove('is-copied');
+          if (copyInviteText) copyInviteText.textContent = '复制社群链接';
+        }, 1800);
+      } catch (err) {
+        prompt('请手动复制社群邀请链接：', inviteUrl);
+      }
+    });
+  }
+
+  async function switchToOpening(swipeId, cardEl) {
+    const clickedCard = cardEl || (typeof event !== 'undefined' ? event.currentTarget : null);
+    if (clickedCard) {
+      clickedCard.classList.add('is-launching');
+      clickedCard.style.opacity = '0.68';
+      clickedCard.style.pointerEvents = 'none';
+    }
+
+    try {
+      const messages = await getChatMessages('0', { include_swipe: true });
+      const targetSwipe = messages?.[0]?.swipes?.[swipeId];
+      if (!targetSwipe) {
+        throw new Error(`未找到第 ${swipeId} 幕开场白，请确认正式开场白已按顺序写入角色卡。`);
+      }
+
+      await setChatMessage(targetSwipe, 0, {
+        swipe_id: swipeId,
+        refresh: 'display_and_render_current'
+      });
+    } catch (error) {
+      console.error('切换开场白失败:', error);
+      alert(error?.message || '切换开场白失败');
+      if (clickedCard) {
+        clickedCard.classList.remove('is-launching');
+        clickedCard.style.opacity = '1';
+        clickedCard.style.pointerEvents = 'auto';
+      }
+    }
+  }
+</script>
+</body>
+</html>
